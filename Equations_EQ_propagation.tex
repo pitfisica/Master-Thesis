@@ -1,0 +1,157 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,bm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+
+\newcommand{\cd}[1]{c^{\dagger}_{#1}}
+
+\title{Weight updates for the ground-state model}
+\author{Pietro Romano}
+\date{Draft --- \today}
+
+\begin{document}
+\maketitle
+
+%=====================================================================
+\section{Hamiltonian and notation}
+%=====================================================================
+For now we consider $N$ sites with spinless, non-interacting fermions and real couplings:
+\begin{equation}
+  \hat H = \sum_i \varepsilon_i\,\hat n_i
+  + \sum_{\langle i,j\rangle} t_{ij}\,\big(\cd{i}c_j + \cd{j}c_i\big)
+  = \sum_{i,j}\theta_{ij}\,\cd{i}c_j ,
+\end{equation}
+where $\sum_{\langle i,j\rangle}$ runs over the bonds of the network, each
+counted once. The trainable parameters are collected in the real symmetric
+matrix $\theta$, with $\theta_{ii}=\varepsilon_i$, $\theta_{ij}=\theta_{ji}=t_{ij}$
+on the bonds and $\theta_{ij}=0$ if there is no bond.
+
+\paragraph{Operators.}
+\begin{itemize}
+  \item $c_i$ is the annihilation operator on site $i$: applied to an empty site it
+  gives $0$; applied to an occupied site it empties it.
+  \item $\hat n_i = \cd{i}c_i$ counts the electrons on site $i$ (eigenvalues $0$ and $1$).
+  \item $\cd{i}c_j$ moves an electron from site $j$ to site $i$.
+\end{itemize}
+
+\paragraph{Ground state.} Let $\phi_n$ be the (real, orthonormal) eigenvectors of
+the matrix $\theta$, with eigenvalues $E_1\le E_2\le\dots\le E_N$. The ground
+state with $N_e$ electrons fills the $N_e$ lowest orbitals. Follows the projector matrix that contains all the quantities for us,
+\begin{equation}
+  P = \sum_{n\le N_e}\phi_n\phi_n^{T},
+  \qquad
+  P_{ij} = \langle\cd{i}c_j\rangle .
+\end{equation}
+For a single electron, $N_e=1$, this is $P=\phi_1\phi_1^T$, i.e.\
+$P_{ij}=\phi_1(i)\,\phi_1(j)$.
+
+\paragraph{Local quantities.} The derivatives of $\hat H$ with respect to the
+parameters are
+\begin{equation}
+  \frac{\partial\hat H}{\partial\theta_{ij}} =
+  \begin{cases}
+    \hat n_i & i=j,\\[2pt]
+    \cd{i}c_j+\cd{j}c_i & i\neq j,
+  \end{cases}
+  \qquad\Longrightarrow\qquad
+  \Big\langle\frac{\partial\hat H}{\partial\varepsilon_i}\Big\rangle = \langle\hat n_i\rangle = P_{ii},
+  \qquad
+  \Big\langle\frac{\partial\hat H}{\partial t_{ij}}\Big\rangle = 2\langle\cd{i}c_j\rangle = 2P_{ij}.
+  \label{eq:local}
+\end{equation}
+Their meaning:
+\begin{itemize}
+  \item $\langle\hat n_i\rangle$ is the mean occupation of site $i$;
+  \item $\langle\cd{i}c_j\rangle$ measures how coherently the electrons are shared
+  between $i$ and $j$, i.e.\ how much in phase the amplitudes on the two sites are.
+  For $N_e=1$, $P_{ij}=\phi_1(i)\phi_1(j)$ is positive if the amplitudes have the
+  same sign (in phase), negative if they have opposite sign.
+\end{itemize}
+
+%=====================================================================
+\section{Inputs, outputs and cost}
+%=====================================================================
+
+\paragraph{Inputs} are potentials added to the input sites:
+$\varepsilon_i\to\varepsilon_i+x_i$ for $i$ an input site.
+
+\paragraph{Outputs} are ground-state expectation values on the output sites, either
+occupations or coherences:
+\begin{equation}
+  y_k = \langle\hat n_k\rangle
+  \qquad\text{or}\qquad
+  y_k = \langle\cd{i}c_j+\cd{j}c_i\rangle .
+\end{equation}
+
+\paragraph{Cost.} With target $y_k^\star$,
+\begin{equation}
+  C = \frac12\sum_k\big(y_k-y_k^\star\big)^2,
+  \qquad
+  g_k\equiv\frac{\partial C}{\partial y_k} = y_k-y_k^\star .
+\end{equation}
+
+%=====================================================================
+\section{Nudge and learning rule}
+%=====================================================================
+
+\paragraph{Nudge.} After measuring the free outputs, we add to each output node
+$k$ an extra potential $\beta g_k$:
+\begin{equation}
+  \hat H_\beta = \hat H + \beta\sum_k g_k\,\hat n_k .
+\end{equation}
+This is the case of occupation outputs, where the nudge acts on the potentials.
+For coherence outputs the derivation is the same, with $\hat n_k$ replaced by
+$\cd{i}c_j+\cd{j}c_i$: the nudge then changes the hopping between the two output
+sites by $\beta g_k$.
+
+\paragraph{Derivatives of the ground-state energy.} $F(\theta,\beta)$ is the
+ground-state energy of $\hat H_\beta$, with the $g_k$ fixed. For the
+Hellmann--Feynman theorem,
+\begin{equation}
+  \frac{\partial F}{\partial\beta} = \sum_k g_k\,\langle\hat n_k\rangle_\beta ,
+  \qquad
+  \frac{\partial F}{\partial\theta} = \Big\langle\frac{\partial\hat H}{\partial\theta}\Big\rangle_\beta ,
+\end{equation}
+where $\langle\cdot\rangle_\beta$ indicates that the expectation value is the one in the ground state of
+$\hat H_\beta$, $\theta$ is any of the parameters $\theta_{ij}$.
+
+\paragraph{Exchange of derivatives.} If there is a gap between the ground state
+and the first excited state, $\Delta=E_{N_e+1}-E_{N_e}>0$, then $F$ is smooth and
+$\partial_\theta\partial_\beta F=\partial_\beta\partial_\theta F$:
+\begin{equation}
+  \frac{\partial}{\partial\theta}\Big(\frac{\partial F}{\partial\beta}\Big)
+  = \frac{\partial}{\partial\theta}\Big(\sum_k g_k\,\langle\hat n_k\rangle_\beta\Big)
+  = \frac{\partial}{\partial\beta}\Big\langle\frac{\partial\hat H}{\partial\theta}\Big\rangle_\beta .
+\end{equation}
+This holds for every $\beta$. We evaluate it at $\beta=0$, where the state is the
+free one and $\langle\hat n_k\rangle_0=y_k$. Considering the chain rule the left-hand side
+becomes the gradient of the cost:
+\begin{equation}
+  \sum_k g_k\,\frac{\partial y_k}{\partial\theta}
+  = \frac{\partial C}{\partial\theta}
+  = \frac{\partial}{\partial\beta}\Big\langle\frac{\partial\hat H}{\partial\theta}\Big\rangle_\beta\Bigg|_{\beta=0}
+  = \lim_{\beta\to0}\frac{\langle\partial_\theta\hat H\rangle_\beta
+  - \langle\partial_\theta\hat H\rangle_0}{\beta}.
+  \label{eq:identity}
+\end{equation}
+
+\paragraph{Update rules.} Using the gradient descent, $\theta\to\theta-\eta\,\partial C/\partial\theta$,
+combined with Eqs.~\eqref{eq:local} and \eqref{eq:identity}, gives for
+$\theta=\varepsilon_i$ and $\theta=t_{ij}$:
+\begin{align}
+  \frac{\partial C}{\partial\varepsilon_i}
+  &= \lim_{\beta\to0}\frac{\langle\hat n_i\rangle_\beta-\langle\hat n_i\rangle_0}{\beta}
+  &&\Longrightarrow&
+  \varepsilon_i^{\text{new}} &= \varepsilon_i
+  - \eta\,\frac{\langle\hat n_i\rangle_\beta-\langle\hat n_i\rangle_0}{\beta},\\
+  \frac{\partial C}{\partial t_{ij}}
+  &= \lim_{\beta\to0}\frac{2\big(P^\beta_{ij}-P^0_{ij}\big)}{\beta}
+  &&\Longrightarrow&
+  t_{ij}^{\text{new}} &= t_{ij}
+  - \eta\,\frac{2\big(P^\beta_{ij}-P^0_{ij}\big)}{\beta}.
+\end{align}
+
+\end{document}

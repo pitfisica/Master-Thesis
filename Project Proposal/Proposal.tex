@@ -1,0 +1,676 @@
+% =====================================================================
+%  Master Thesis Project Proposal -- Pietro Romano
+%  Physical Learning in Quantum Tight-Binding Networks
+=====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[table]{xcolor}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\setlength{\extrarowheight}{1.5pt} 
+\renewcommand{\arraystretch}{1.15}
+
+% Header colour of the tables (replace with your own definition if different)
+\definecolor{headerbg}{gray}{0.88}
+
+\newcommand{\projtitle}{Physical Learning in Quantum Tight-Binding Networks}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\expval}[1]{\langle #1 \rangle}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Project Proposal: \projtitle}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist{itemsep=2pt,topsep=4pt}
+% Column types used in the tables: B = bold first column, L = normal column
+\newcolumntype{B}[1]{>{\raggedright\arraybackslash\bfseries}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries Project Proposal: \projtitle\par}
+  \vspace{0.6em}
+  {\large Requirements for the QIST master's thesis project (MEP)\par}
+\end{center}
+\vspace{1em}
+
+% ---------------------------------------------------------------------
+\section{Personal data}
+
+\vspace{0.2cm}
+\noindent
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash\bfseries}p{4cm}|X|}
+\hline
+Working title & Physical learning in quantum tight-binding networks \\ \hline
+Name / student number & Pietro Romano / 6564925 \\ \hline
+Programme & MSc Quantum Information Science and Technology (QIST) \\ \hline
+Responsible supervisor & Anton Akhmerov \\ \hline
+Co-supervisor & Marianne Bauer \\ \hline
+Daily supervisor & Kim Vo \\ \hline
+Project period & November 2026 to June/July 2027 \\ \hline
+\end{tabularx}
+\vspace{0.2cm}
+
+% ---------------------------------------------------------------------
+\section{Introduction}
+
+\paragraph{Physical learning.}
+In physical learning, a network with tunable couplings is trained using its
+own physics rather than a digital processor. The output is perturbed
+(``nudged'') towards a desired response, and the resulting change in the state
+of the network is used to adjust the couplings locally. This idea, developed in
+recent work by Nachi Stern and collaborators~\cite{stern2021}, has been
+demonstrated in resistor and elastic networks~\cite{dillavou2022,altman2024}
+and is closely related to equilibrium propagation~\cite{scellier2017}. The key
+point is locality: each coupling is adjusted using only information available
+where it sits, whereas traditional machine learning (backpropagation) needs
+global information about the whole network. Because both inference and
+training run on the physical system, physical learning networks also promise
+to be much more energy efficient than classical machine learning on digital
+hardware, which is increasingly relevant given the rapid growth of AI systems
+and of their energy consumption.
+
+\paragraph{The information-theory side.}
+Marianne Bauer is interested in the information-theoretic aspects of this
+problem: how the amount of information available to the network, its size and
+structure, and the spectrum of its trained parameters affect what it can
+learn. We are interested in how evolving networks (through learning, or
+through dynamic structural changes such as pruning) affect performance and
+robustness. We use tools from information theory and statistics, such as the
+mutual information between input and output and the Hessian of the information (sloppiness), and apply them to the network
+topology during and after training. We are also interested in how task
+specificity influences all of the above. Other examples of concrete questions
+are how the topology and geometry of the network influence the results, and
+mainly the robustness, and which directions in parameter space carry the
+learned response.
+
+% ---------------------------------------------------------------------
+\subsection{Quantum tight-binding networks}
+\label{sec:models}
+
+We propose to study these questions in quantum tight-binding networks. At
+least initially the electrons are non-interacting, so the network is described
+by the Hamiltonian on $N$ sites,
+\begin{equation}
+  \hat H = \sum_i \varepsilon_i\,\hat n_i + \sum_{i\neq j} t_{ij}\, c_i^\dagger c_j,
+  \qquad t_{ji} = t_{ij}^{*},
+  \label{eq:H}
+\end{equation}
+
+where the on-site potentials $\varepsilon_i$ and the hopping amplitudes
+$t_{ij}$ are the tunable couplings. A subset of the sites are input sites and
+another subset are output sites. Interactions between the electrons are left
+as a possible later extension.
+
+The Hamiltonian alone does not yet define a learning machine: one must also
+specify which physical state of the network carries the response, and
+therefore how inputs are applied and how outputs are read. We consider two
+formulations. The ground-state model (model A) is the most probable and
+promising one, and it is the one we will probably start with. The scattering model (model B)
+is kept open as an alternative: we will converge on the model in January
+(Section~\ref{sec:planning}), and model B is otherwise a possible future
+development. We are also open to find and explore new promising models after a deeper literature review.
+
+\paragraph{Model A (main model): ground-state model.}
+The network is a closed system with $N_e$ electrons. Its
+many-body ground state is the Slater determinant of the lowest $N_e$
+eigenstates of $H$. The input is imposed on the input sites as
+on-site potentials (gate voltages) and
+the response is read from ground-state observables on the output sites, such
+as the occupations $\expval{n_k}$.
+
+Because the ground state minimises the energy, this is an energy-based system
+in the sense of equilibrium propagation, and it is the setting of quantum
+equilibrium propagation (QEP)~\cite{scellier2024qep,massar2024,wanjura2025qep}.
+By the Hellmann--Feynman theorem, the derivatives of the ground-state energy
+$E_0$ are local: $\partial E_0/\partial\varepsilon_i = \expval{n_i}$ and, for
+real hoppings, $\partial E_0/\partial t_{ij} = \expval{c_i^\dagger c_j +
+c_j^\dagger c_i}$. Nudging the Hamiltonian towards the target,
+$H \to H + \beta\hat C$ with $\hat C$ an observable on the output sites, then
+gives the gradient of the cost from the difference of these bond quantities
+between the nudged and the free ground state. We could therefore apply smoothly the principles of physical learning to our network.
+
+\emph{Main risks.}
+\begin{itemize}
+  \item \emph{Level crossings and small gaps.} When the gap at the Fermi level
+  closes, either during training or as the input is varied, the ground state
+  changes abruptly. The response becomes discontinuous, and the comparison
+  between free and nudged state on which the physical rule relies breaks down.
+  It may be necessary to restrict to gapped regimes or to work at small finite
+  temperature.
+  \item \emph{Measurability of the local quantity.} The quantity entering the
+  hopping update, $\expval{c_i^\dagger c_j}$, is an off-diagonal coherence (a
+  bond order), not an occupation. It is local in space but considerably harder
+  to measure than the occupations used as outputs, which weakens the
+  ``physical'' character of the rule.
+\end{itemize}
+
+\paragraph{Model B (alternative): scattering (transport) model.}
+In this formulation the network is an open system: the input and output sites
+are connected to leads (electron reservoirs), and the response is the
+stationary flow of electrons through the network at a fixed energy, the Fermi
+energy. Inputs can be applied as gate
+potentials on the input sites, and the output is read as the currents or
+conductances in the output leads or the local density in the output nodes. In this case equilibrium propagation and coupled learning cannot be applied
+directly: they rely on the steady state minimising a physical functional (the
+energy, or the dissipated power in resistor networks). Gradients can
+still be written in a local form, as in wave-scattering systems~\cite{wanjura2024scattering}, but whether they can
+be obtained from a physical nudge and measured locally in an electronic
+system, where the leads inject electrons incoherently, is an open question.
+
+\emph{Main risks.}
+\begin{itemize}
+  \item \emph{No energy minimum.} The major risk is that the stationary scattering state does not
+  obviously minimise an energy, so equilibrium propagation does not apply
+  directly and the learning rule has to be built differently (e.g.\ on
+  reciprocity). This can be the opportunity for a very interesting work but also brings a lot of uncertainty on the project
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{Learning tasks and learning rules}
+\label{sec:tasks}
+
+The plan is to study how the model responds to different tasks. We start
+with the most natural one, a classification task, and then explore a
+dynamical prediction task, starting with the Lorenz attractor. For both tasks
+we benchmark the physical learning rule against gradient descent, so that the
+physical learning always has a reference to be compared with. Comparing the
+two tasks also gives a concrete handle on the question of task specificity
+(sub-question~3).
+
+\paragraph{Classification.}
+An input vector (the features of a data point) is encoded on the input sites,
+for as on-site potentials, and the network has to assign it to one of
+$K$ classes. The class can be read as the output site with the largest
+occupation (one output site per class), or as a threshold on a single output.
+As training data we plan to use small synthetic data sets with controllable
+difficulty for instance logic doors. Since the label is discrete, the mutual
+information between label and output is well defined and can be estimated
+reliably from samples~\cite{cover2006}, which makes classification the natural
+starting point also for the information study.
+
+\paragraph{Dynamical prediction: the Lorenz attractor.}
+The network is trained to predict the evolution of a dynamical system. We start
+with the Lorenz system~\cite{lorenz1963}, three coupled non-linear differential
+equations with a chaotic attractor, a standard benchmark for the prediction of
+chaotic dynamics~\cite{jaeger2004}. Given the state at time $\tau$, encoded on
+the input sites, the network has to predict the state (or one of its
+coordinates) at a later time $\tau+\Delta\tau$. Because the dynamics is
+chaotic, the prediction span $\Delta\tau$ sets the difficulty of the task.
+The output is continuous and the occupations are bounded between 0 and 1, so
+targets have to be rescaled, and the mutual information requires estimators
+for continuous variables.
+
+\paragraph{Learning rules.}
+On both tasks we compare two rules:
+\begin{itemize}
+  \item \emph{Gradient descent} on the cost, with exact gradients computed
+  numerically (automatic differentiation). It is not local and requires full
+  knowledge of the network, so it is not a physical rule, but it shows what
+  the network can learn in principle and serves as the reference.
+  \item \emph{Physical learning rule}: the local, nudge-based rule of the
+  coupled-learning and equilibrium-propagation type, which for model A uses
+  the difference between the free and the nudged ground state at each bond
+  (Section~\ref{sec:models}).
+\end{itemize}
+
+\paragraph{Before Christmas and January milestone.}
+Before the Christmas break we implement a simple version of model A, train it
+on both tasks with both rules and compare the results. Based on these results
+we converge in January on the model, expected to be model A, and on the tasks
+for the rest of the project.
+
+% ---------------------------------------------------------------------
+\subsection{Related work}
+
+Several recent papers train quantum or wave-based systems with physics-based
+rules, and they inform this project without being its starting point.
+Scellier~\cite{scellier2024qep} derives quantum equilibrium propagation (QEP)
+for ground states of Hamiltonians, illustrated on transverse-field Ising and
+harmonic-oscillator networks. Massar and Mognetti~\cite{massar2024} and Wanjura
+and Marquardt~\cite{wanjura2025qep} give related quantum extensions, the latter
+based on Onsager reciprocity. Wanjura and
+Marquardt~\cite{wanjura2024scattering} and L\'opez-Pastor and
+Marquardt~\cite{lopezpastor2023} show how gradients can be extracted in linear
+wave-scattering and Hamiltonian systems. These works address ground states or
+wave systems and do not study the information-theoretic questions above, nor
+the role of the network structure. Information-theoretic and statistical tools
+for evolving networks come from work on pruning~\cite{scholl2021,yadav2025}
+and on sloppiness in neural networks~\cite{mao2025}, which builds on the
+theory of sloppy models~\cite{gutenkunst2007}.
+
+% ---------------------------------------------------------------------
+\section{Research question and sub-questions}
+
+\paragraph{Main research question.}
+How do the information available to a quantum tight-binding network, its size
+and structure, and the spectrum of its trained parameters determine which
+responses it can learn through physical learning, how robust is the
+learned response and how does it adapt to different tasks?
+
+\paragraph{Sub-questions.}
+\begin{enumerate}
+  \item \textbf{Model.} Is the ground-state model (model A) a suitable
+  platform for physical learning of classification and dynamical prediction
+  tasks, or do its limitations call for the scattering model (model B)? This
+  question is settled in January, after the first numerical tests.
+  \item \textbf{Learning rule.} Can a local learning rule based on nudging the
+  output be formulated for the chosen model, and how does it compare with
+  gradient descent on the same cost and tasks? How does it relate to
+  equilibrium propagation rules and to reciprocity based gradient rules?
+  \item \textbf{Information.} How does the amount of information given to the
+  network (the number of input--output examples and the measurement
+  precision) limit what it can learn, and are information-limited networks
+  more robust? Is the optimal network the same from different points of view
+  (loss function, information, robustness)? How does task specificity
+  (classification versus dynamical prediction) influence the answers?
+  \item \textbf{Size and structure.} How do the number of sites, the number of
+  tunable parameters relative to the number of input and output sites, the
+  topology (lattice, layered, random), topological measures such as
+  connectivity affect learnability and
+  robustness? Do topological changes during learning like pruning
+  lead to observable changes in performance and robustness?
+  \item \textbf{Spectrum.} How do the spectrum of the trained parameters
+  (hoppings, on-site potentials, eigenvalues of $H$) and the spectrum of the
+  Hessian of the cost and of the information (stiff versus sloppy directions)
+  evolve during training? Does the act of learning influence robustness?
+  \item \textbf{Quantum specifics.} Which limitations are specific to quantum
+  networks (interference, wavefunction normalisation, level crossings),
+  compared with classical flow or resistor networks, and how robust is
+  learning to noise and disorder? In particular, how does quantum randomness
+  affect the mutual information?
+\end{enumerate}
+
+\paragraph{Approach.}
+The study is numerical. We simulate tight-binding networks of non-interacting (at least at the start)
+electrons with our own code and standard
+linear-algebra tools (and Kwant~\cite{kwant2014} if model B is adopted).
+Before Christmas we implement a simple version of model A and train it on a
+classification task and on Lorenz prediction, with both the physical rule and
+gradient descent; in January we converge on the model. The comparison between
+the physical rule and gradient descent is then kept throughout the project.
+Besides the usual loss function, we quantify information measures during and
+after training: the mutual information $I(X;Y)$ between input and output as a
+global, loss-like measure of how well the network performs a
+task~\cite{cover2006}. As done in earlier work on
+sloppiness and pruning~\cite{yadav2025,mao2025}, we compute the Hessian of the
+information with respect to the couplings to identify stiff and sloppy
+directions. We also track topological measures of the network, such as
+connectivity, and the variability of the networks during
+training (entropy of the parameters and topologies). Optimality is compared
+from different points of view (loss function, information, robustness), and
+we compare the two tasks to study how task specificity influences the results.
+As an optional extension we consider the steady-state entropy of the network,
+to ask whether the complexity of the network limits the complexity of the task
+it can solve; some basic results (e.g.\ data-processing inequalities) may not
+apply to steady-state measures evaluated numerically, so this is only pursued
+if time allows.
+
+% ---------------------------------------------------------------------
+\section{Hypotheses}
+
+\begin{itemize}
+  \item \textbf{H1 (model).} Model A is expected to be sufficient for the
+  project: being energy-based, it maps directly onto equilibrium-propagation
+  type rules, and inputs encoded in on-site potentials give a non-linear
+  response. Its main expected limitation is the closing of the gap (level
+  crossings) during training.
+  \item \textbf{H2 (learning rule).} The physical rule should allow the
+  gradient with respect to a hopping or on-site potential to be written in
+  terms of quantities at the two sites it connects, which makes
+  it local. For small nudges it should reproduce the gradient-descent updates;
+  at finite nudge strength and with finite measurement precision we expect a
+  trade-off between bias and noise, so that the physical rule learns more
+  slowly or reaches a higher final cost than gradient descent, especially
+  close to small gaps.
+  \item \textbf{H3 (size and topology).} Network size alone is not sufficient
+  to predict performance. Topological measures such as connectivity and
+  clustering are expected to be more predictive of performance, of optimality
+  in information and of robustness, due to the high level of locality of the
+  network.
+  \item \textbf{H4 (robustness).} Training changes the parameters mainly along
+  a small number of stiff directions, so the learned response is carried by a
+  few modes while many soft modes stay unused. This might lead to a lack of
+  robustness. A high degree of connectivity is expected to be essential for
+  robustness, and different structures, topologies and training data might
+  help.
+  \item \textbf{H5 (quantum specifics).} Learning might be less stable and more
+  sensitive to disorder than in a classical network, because the nudge may not
+  reach distant sites while strongly affecting nearby ones. In addition,
+  quantum randomness (shot-to-shot fluctuations of the measured occupations)
+  and the correlations it induces between measurements on different sites set
+  a floor on the conditional entropy $H(X\,|\,Y)$, which limits the mutual
+  information.
+\end{itemize}
+
+These hypotheses are a first idea of the questions that build the project and
+will be refined during the first months as the project develops and the
+understanding of the matter deepens.
+
+% ---------------------------------------------------------------------
+\section{Data management}
+
+\paragraph{Data types.}
+The project generates only simulated data. There are no external data sets, no
+personal data and no human subjects. Learning tasks are synthetic target
+responses: synthetic classification data sets and trajectories of the Lorenz
+system generated with our own code.
+
+\vspace{0.2cm}
+\noindent
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash\bfseries}p{4cm}|X|}
+\hline
+\rowcolor{headerbg}
+\textbf{Data} & \textbf{Source / generation} \\ \hline
+Network definitions & Geometry, hoppings, on-site potentials, input/output
+  site sets, random seeds \\ \hline
+Task data & Synthetic classification data sets and Lorenz trajectories (own
+  code), random seeds \\ \hline
+Simulation data & Own code: Hamiltonians, eigenstates, ground-state
+  observables (and scattering data if model B is adopted) \\ \hline
+Training runs & Learning curves for the physical rule and gradient descent,
+  parameters over training, Hessian spectra of the cost and of the
+  information, mutual information, topological measures, hyperparameters \\
+  \hline
+Analysis output & Figures, tables, notebooks \\ \hline
+\end{tabularx}
+\vspace{0.2cm}
+
+\paragraph{Collection and documentation.}
+All simulations are scripted and seeded so that every figure can be
+regenerated. Each run stores its configuration (network, task, learning rule,
+nudge strength, noise parameters, seed, software versions) alongside the
+output. A README describes the folder structure, and a lab notebook (dated
+entries) tracks decisions and results.
+
+\paragraph{Analysis.}
+Python (NumPy, SciPy, own tight-binding code, JAX or PyTorch for exact
+gradients and Hessians), run on a laptop and on the group or university
+compute cluster where needed.
+
+\paragraph{Storage and backup.}
+Code is kept in a private Git repository (university-hosted or GitHub) with
+regular pushes, so no single copy is held on a personal device only.
+
+% ---------------------------------------------------------------------
+\section{Training}
+
+I included only the courses taken in the master programme, even though all the
+knowledge acquired during the bachelor is key and completes my background.
+
+\paragraph{Completed before the MEP.}
+\begin{itemize}
+  \item \textbf{QIST core courses:} Homologation for QIST, Information theory
+  and Computer Science for QIST, Qubits Dynamics and Quantum Control,
+  Fundamentals of Quantum Information, Quantum Devices and Interfaces, Quantum
+  Computing and Quantum Programming, Quantum Computer Architecture.
+  \item \textbf{Programming and numerical methods:} Computational Physics,
+  Applied Quantum Algorithms, Advanced Modelling.
+  \item \textbf{Machine learning, information theory or statistics:} Applied
+  Quantum Algorithms, Artificial Intelligence for Physics.
+\end{itemize}
+
+\paragraph{Training still needed, and when.}
+
+\vspace{0.2cm}
+\noindent
+\begin{longtable}{|B{5.4cm}|L{6.4cm}|L{2.8cm}|}
+\hline
+\rowcolor{headerbg}
+\textbf{Training} & \textbf{Purpose} & \textbf{When} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerbg}
+\textbf{Training} & \textbf{Purpose} & \textbf{When} \\ \hline
+\endhead
+Literature study on physical learning, coupled learning and equilibrium
+propagation~\cite{stern2021,dillavou2022,scellier2017}
+  & Background for the proposal and thesis & Weeks 1--3 \\ \hline
+Information theory follow-up, with guidance from the co-supervisor and daily
+supervisor: mutual information and entropy (Cover and Thomas, chapter
+2)~\cite{cover2006}, and sloppy
+models~\cite{mao2025,gutenkunst2007}
+  & Needed to define the information measures and the Hessian-of-information
+    analysis & Weeks 2--6 \\ \hline
+Lorenz system and prediction of chaotic time
+series~\cite{lorenz1963,jaeger2004}; predictive information~\cite{bialek2001}
+  & Needed to set up the dynamical prediction task and its information
+    measures & Weeks 4--6 \\ \hline
+Network measures (connectivity, clustering) and
+pruning~\cite{scholl2021,yadav2025}
+  & Needed to track the topology during and after training & Weeks 3--8 \\
+  \hline
+Quantum transport and scattering~\cite{datta1995} and the Kwant
+package~\cite{kwant2014}
+  & Only needed if model B is adopted in January
+  & Weeks 9--11, if needed \\ \hline
+Scientific writing / thesis writing workshop, if offered
+  & Thesis quality & Weeks 23--29 \\ \hline
+\end{longtable}
+\vspace{0.2cm}
+
+% ---------------------------------------------------------------------
+\section{Risk management}
+
+\vspace{0.2cm}
+\noindent
+\begin{longtable}{|B{5.0cm}|L{2.2cm}|L{7.4cm}|}
+\hline
+\rowcolor{headerbg}
+\textbf{Risk} & \textbf{Likelihood / impact} & \textbf{Mitigation} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerbg}
+\textbf{Risk} & \textbf{Likelihood / impact} & \textbf{Mitigation} \\ \hline
+\endhead
+The scope is too broad (physical learning, quantum network and information
+theory)
+  & High / medium
+  & Restrict to non-interacting electrons and to model A as the main model
+    (model B only if model A proves unsuitable); start with classification
+    and add dynamical prediction afterwards; converge on the model in January;
+    define the core and optional questions; the pruning study and the
+    entropy-based measures are scaled to the available time; the main solution is to go through the
+    priorities at each supervision meeting. \\ \hline
+The work before Christmas takes longer than planned
+  & Medium / low
+  & Keep the first version of model A minimal (small networks, exact
+    diagonalisation); if needed, the Lorenz task moves to January and the
+    January decision is based on the classification results. \\ \hline
+Model A has fundamental limitations: gap closing makes the response
+discontinuous and the physical rule ill-defined, or the local quantities are
+not measurable
+  & Medium / high
+  & Monitor the gap during training; restrict to gapped regimes or add a small
+    temperature; if the limitations are fundamental, switch to model B at the
+    January milestone. \\ \hline
+Lorenz prediction is too hard for small networks (chaos, continuous and
+bounded outputs)
+  & Medium / medium
+  & Give the full state as input; start with short prediction horizons and
+    with one predicted coordinate; if not meaningful, focus on
+    classification. \\ \hline
+The physical rule performs much worse than gradient descent
+  & Medium / medium
+  & The gradient-descent benchmark separates the capacity of the network from
+    the quality of the rule; study the effect of nudge strength and
+    measurement precision; a large difference is itself a result to
+    characterise. \\ \hline
+Learning does not converge or performs poorly
+  & Medium / high
+  & Start with toy tasks and small networks; the main goal is the behaviour of
+    the learning rule and of the information measures, not state-of-the-art
+    accuracy. \\ \hline
+The information-theoretic framework is not well defined for this problem
+  & Medium / medium
+  & Start from well-defined measures (mutual information between input and
+    output, Hessian of the information) and from discrete outputs
+    (classification), where the mutual information is easiest to estimate;
+    from there explore further measures together with the team;
+    entropy-based measures are optional. \\ \hline
+Simulation cost is too high for large networks (diagonalisations per
+example)
+  & Medium / medium
+  & Use sparse solvers, JAX/GPU, or limit the network sizes. \\ \hline
+Delays, illness, or other personal disruption
+  & Medium / low
+  & About 3 weeks of buffer built into the plan; a prioritised list of core
+    versus optional work. \\ \hline
+Overlap with existing
+work~\cite{stern2021,scellier2024qep,wanjura2025qep,wanjura2024scattering}
+  & Medium / medium
+  & The physical rule for model A follows from QEP, so the novelty is placed
+    in the information-theoretic and structural analysis (information,
+    topology, sloppiness, pruning) of quantum networks and in the comparison
+    across tasks, which are not addressed in these works. \\ \hline
+Data loss or code errors
+  & Low / high
+  & Frequent pulling and pushing from the Git repository to establish a solid
+    backup routine. \\ \hline
+\end{longtable}
+\vspace{0.2cm}
+
+% ---------------------------------------------------------------------
+\section{Planning (week by week)}
+\label{sec:planning}
+
+The planning follows the TU Delft model for a 44 EC QIST thesis project: 31
+weeks of 40 hours (1240 hours, matching the 1232 hours of 44 EC). About 3 weeks
+are spent before the kick-off on writing the project proposal and the related
+preparation, and 28 weeks run from the kick-off through to the finalisation.
+Weeks 1--3 (from Monday 9 November 2026) are the preparation phase; the
+kick-off and the submission of this proposal are in week 4 (30 November 2026).
+The Christmas break (weeks 7 and 8) is not counted among the 28 weeks, so the
+finalisation, i.e.\ the submission of the final report to the Assessment
+Committee, falls in week 33 (21 June 2027); the defence usually follows within
+two weeks. Weeks marked as buffer absorb unforeseen delays and are otherwise
+used to advance writing or optional extensions.
+
+\paragraph{Milestones.}
+\begin{itemize}
+  \item \textbf{Kick-off (week 4, 30 November 2026):} submission of the
+  project proposal.
+  \item \textbf{M1 (week 9, January):} converge on the model (model A
+  expected) and on the tasks, based on the results obtained before Christmas
+  (sub-question~1).
+  \item \textbf{Midterm (week 19, 15 March 2027).}
+  \item \textbf{Green light (week 29, 24 May 2027).}
+  \item \textbf{Finalisation (week 33, 21 June 2027):} submission of the final
+  report to the Assessment Committee; defence within two weeks (tentatively
+  week 35).
+\end{itemize}
+
+\vspace{0.2cm}
+\noindent
+\begin{longtable}{|B{1.2cm}|L{1.8cm}|L{11.6cm}|}
+\hline
+\rowcolor{headerbg}
+\textbf{Week} & \textbf{Dates (Mon)} & \textbf{Activities} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerbg}
+\textbf{Week} & \textbf{Dates (Mon)} & \textbf{Activities} \\ \hline
+\endhead
+\multicolumn{3}{|l|}{\textit{Preparation (before kick-off)}} \\ \hline
+1 & 9 Nov & Literature on physical learning, coupled learning and EP; first
+  draft of the proposal \\ \hline
+2 & 16 Nov & Literature on tight-binding networks and related quantum/wave
+  learning work (QEP etc.); start defining information measures \\ \hline
+3 & 23 Nov & Literature on information theory (mutual information, Fisher
+  information, sloppiness); finalise the proposal \\ \hline
+\multicolumn{3}{|l|}{\textit{From kick-off to finalisation (28 weeks)}} \\
+  \hline
+4 & 30 Nov & \textbf{Kick-off and submission of the proposal}; set up the
+  tight-binding code for model A and validate it on simple cases (two sites,
+  chains); classification task trained with gradient descent (exact gradients
+  with automatic differentiation) \\ \hline
+5 & 7 Dec & Implement the physical (nudge-based) rule for model A; validate
+  it against the exact gradients; compare with gradient descent on the
+  classification task; define the input--output mutual information for small
+  networks (Q1, Q2) \\ \hline
+6 & 14 Dec & Lorenz prediction task with both rules; first comparison of
+  the two tasks and rules; summary for the supervisors before the break (Q1,
+  Q2) \\ \hline
+7 & 21 Dec & Christmas break (not counted) \\ \hline
+8 & 28 Dec & Christmas break (not counted) \\ \hline
+9 & 4 Jan & \textbf{Milestone M1}: converge on the model and tasks with the
+  supervisors; systematic comparison of the physical rule and gradient
+  descent on classification: nudge strength, convergence, final cost (Q2) \\
+  \hline
+10 & 11 Jan & Same comparison on Lorenz prediction, as a function of the
+  prediction horizon; finite-measurement noise in the physical rule (Q2) \\
+  \hline
+11 & 18 Jan & Complete Q2 results; compare with EP/QEP-type rules where
+  possible; start the information study: mutual information as performance
+  measure, simple tasks with few examples (Q2, Q3) \\ \hline
+12 & 25 Jan & Information study: many examples and larger tasks (Q3) \\
+  \hline
+13 & 1 Feb & Information study: parameters versus constraints scans;
+  information-limited networks and robustness (Q3) \\ \hline
+14 & 8 Feb & Analysis of Q3, including task specificity (classification
+  versus Lorenz prediction); first draft of figures \\ \hline
+15 & 15 Feb & Size and topology scans: number of sites and tunable parameters;
+  connectivity and clustering versus performance (Q4) \\ \hline
+16 & 22 Feb & Topology scans (lattice, layered, random); pruning during
+  training (Q4) \\ \hline
+17 & 1 Mar & Analysis of Q4; start Hessian-spectrum measurements, including
+  the Hessian of the mutual information (stiff versus sloppy directions)
+  (Q5) \\ \hline
+18 & 8 Mar & Spectrum of the cost Hessian and trained parameters during
+  training; variability (entropy) of parameters across training runs (Q5);
+  prepare midterm material \\ \hline
+19 & 15 Mar & \textbf{Midterm meeting}; process feedback; plan second
+  half \\ \hline
+20 & 22 Mar & Relate spectra to learned response, performance and robustness;
+  does learning constrain the system to a lower-dimensional manifold?
+  (Q5) \\ \hline
+21 & 29 Mar & Comparison with a classical resistor/flow network trained on
+  the same tasks (Q6) \\ \hline
+22 & 5 Apr & Robustness to disruption analysis (Q6) \\ \hline
+23 & 12 Apr & Analysis of Q5 and Q6; optional: network entropy versus task
+  complexity; buffer \\ \hline
+24 & 19 Apr & Consolidate simulations; final figures; start writing
+  introduction and methods \\ \hline
+25 & 26 Apr & Writing: methods and results chapters; King's Day
+  (27 Apr) \\ \hline
+26 & 3 May & Writing: results chapters; extra simulations if needed;
+  buffer \\ \hline
+27 & 10 May & Writing: discussion, conclusion, abstract; first full draft;
+  self-review \\ \hline
+28 & 17 May & Send the complete draft to the supervisors; prepare the green
+  light meeting \\ \hline
+29 & 24 May & \textbf{Green light meeting}; supervisors' feedback on the
+  draft \\ \hline
+30 & 31 May & Process feedback; extra analyses if requested \\ \hline
+31 & 7 Jun & Revise thesis; second round of feedback on changed
+  chapters \\ \hline
+32 & 14 Jun & Final revision; archive code and data (Section 5); buffer \\
+  \hline
+33 & 21 Jun & \textbf{Finalisation}: submit the final report to the
+  Assessment Committee (with supervisor approval) \\ \hline
+\multicolumn{3}{|l|}{\textit{After finalisation}} \\ \hline
+34 & 28 Jun & Presentation preparation; rehearsals in the group \\ \hline
+35 & 5 Jul & Final presentation and defence (tentative, within two weeks of
+  finalisation) \\ \hline
+\end{longtable}
+\vspace{0.2cm}
+% ---------------------------------------------------------------------
+\bibliographystyle{unsrtnat}
+\bibliography{references2}
+
+\end{document}
