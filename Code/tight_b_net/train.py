@@ -58,7 +58,7 @@ def train(eps, t, edges, X, Y, in_sites, out_sites, n_electrons,
             epoch_loss += cost_value
             # gradient calculation and parametres update
             grad_eps, grad_t = grad(eps, t, x, y) 
-            eps = eps - eta * grad_eps
+            #eps = eps - eta * grad_eps
             t = t - eta * grad_t
         losses.append(float(epoch_loss) / len(X))
         gaps.append(epoch_gap)

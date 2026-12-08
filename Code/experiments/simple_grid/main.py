@@ -17,13 +17,13 @@ import numpy as np
 import tight_b_net as tb
 
 # ---- experiment settings ----
-GATE = "XOR"
-ROWS, COLS = 5, 5
-IN_SITES, OUT_SITES = [1, 4], [22]
+GATE = "OR"
+ROWS, COLS = 3, 3
+IN_SITES, OUT_SITES = [0, 2], [7]
 N_ELECTRONS = 1
 X_OFF, X_ON = 0.0, 1.0     # input potential for bit 0 / 1
 Y_OFF, Y_ON = 0.1, 0.5     # target occupation for bit 0 / 1
-RULE, BETA, ETA, N_EPOCHS = "ep", 1e-3, 0.1, 10000 
+RULE, BETA, ETA, N_EPOCHS = "ep", 1e-3, 0.1, 2000 
 SEED = 1
 
 
