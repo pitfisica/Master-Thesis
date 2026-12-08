@@ -1,0 +1,28 @@
+{
+  "settings": {
+    "gate": "AND",
+    "rows": 3,
+    "cols": 3,
+    "in_sites": [
+      0,
+      2
+    ],
+    "out_sites": [
+      7
+    ],
+    "n_electrons": 1,
+    "x_off": 0.0,
+    "x_on": 1.0,
+    "y_off": 0.1,
+    "y_on": 0.5,
+    "rule": "exact",
+    "beta": 0.001,
+    "eta": 0.1,
+    "n_epochs": 1000,
+    "seed": 1
+  },
+  "final_cost": 0.0006392091896132628,
+  "min_gap": 0.21361365022333012,
+  "accuracy": 1.0,
+  "date": "2026-12-07T14:46:03"
+}

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tight_b_net"
+version = "0.1.0"
+description = "Tight-binding networks trained with equilibrium propagation"
+requires-python = ">=3.10"
+dependencies = ["jax", "numpy", "matplotlib"]
+
+[tool.setuptools]
+packages = ["tight_b_net"]
