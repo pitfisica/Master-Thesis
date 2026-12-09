@@ -1,0 +1,137 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+
+\graphicspath{{figures/}}
+\newcommand{\ttt}[1]{\texttt{\detokenize{#1}}}
+
+\title{First results: AND, OR and XOR on a $3\times3$ grid}
+\author{Pietro Romano}
+\date{Draft 1 9/12/2026}
+
+\begin{document}
+\maketitle
+
+%=====================================================================
+\section{Setup}
+%=====================================================================
+
+\begin{itemize}
+  \item Network: $3\times3$ grid (9 sites, 12 bonds), $N_e=1$ electron.
+  \item Input sites: 0 and 2. Input potential $x_{\text{off}}=0$ for bit 0, $x_{\text{on}}=1$ for bit 1.
+  \item Output site: 7. Output $y=\langle\hat n_7\rangle$, target $0.1$ for bit 0 and $0.5$ for bit 1.
+  \item Rule: equilibrium propagation, $\beta=10^{-3}$, $\eta=0.1$, seed 1.
+  \item Initialisation: $\varepsilon_i\sim\mathcal N(0,0.1^2)$, $t_{ij}\sim\mathcal N(-1,0.1^2)$.
+\end{itemize}
+%=====================================================================
+\section{Brief Summary}
+%=====================================================================
+I trained always the same network (the grid) with always the same seed, the results show that
+the networks easily learn the AND and OR tasks even if I let only one of the two types of parameters
+update (the potentials and the hopping amplitudes). Even if I observed that if let only the potentials update
+the learning is much slower. However, the networks really struggle with the XOR task, it seems that 
+no metter what configuration, number of epochs i use the network can't predict correctly.
+
+%=====================================================================
+\section{Results}
+%=====================================================================
+
+The runs are in \ttt{Code/experiments/simple_grid/results/}. Which parameters were trained is read from \ttt{results.npz}
+(which of $\varepsilon$, $t$ changed during training). The predictions are $\langle\hat n_7\rangle$ after training for each input
+(bits on sites 0 and 2).
+
+\begin{table}[H]
+\centering
+\caption{Runs, final cost and predictions.}
+\label{tab:results}
+\begin{tabular}{llrc cccc}
+\toprule
+ & & & & \multicolumn{4}{c}{Prediction for input}\\
+\cmidrule(lr){5-8}
+Folder & Trained & Epochs & Final cost & (0,0) & (0,1) & (1,0) & (1,1)\\
+\midrule
+\emph{AND target} & & & & 0.1 & 0.1 & 0.1 & 0.5\\
+\ttt{AND_t}     & $t$                & 2000  & $9.1\times10^{-4}$ & 0.018 & 0.103 & 0.106 & 0.482\\
+\ttt{AND_all}   & $\varepsilon$, $t$ & 2000  & $6.0\times10^{-4}$ & 0.033 & 0.108 & 0.111 & 0.494\\
+\ttt{AND_eps_L} & $\varepsilon$      & 10000 & $1.5\times10^{-4}$ & 0.068 & 0.108 & 0.109 & 0.500\\
+\midrule
+\emph{OR target} & & & & 0.1 & 0.5 & 0.5 & 0.5\\
+\ttt{OR_t}      & $t$                & 2000  & $3.8\times10^{-5}$ & 0.100 & 0.498 & 0.499 & 0.517\\
+\ttt{OR_all}    & $\varepsilon$, $t$ & 2000  & $1.2\times10^{-4}$ & 0.102 & 0.495 & 0.496 & 0.530\\
+\ttt{OR_eps_L}  & $\varepsilon$      & 10000 & $7.0\times10^{-3}$ & 0.270 & 0.410 & 0.401 & 0.581\\
+\midrule
+\emph{XOR target} & & & & 0.1 & 0.5 & 0.5 & 0.1\\
+\ttt{XOR_all}   & $\varepsilon$, $t$ & 2000  & $2.0\times10^{-2}$ & 0.291 & 0.302 & 0.299 & 0.310\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Figures of each run}
+%=====================================================================
+
+\subsection{AND}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{AND_t_graph.png}\\
+\includegraphics[width=0.7\textwidth]{AND_t_training.png}
+\caption{\ttt{AND_t}: network before and after training, cost and gap per epoch.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{AND_all_graph.png}\\
+\includegraphics[width=0.7\textwidth]{AND_all_training.png}
+\caption{\ttt{AND_all}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{AND_eps_L_graph.png}\\
+\includegraphics[width=0.7\textwidth]{AND_eps_L_training.png}
+\caption{\ttt{AND_eps_L}.}
+\end{figure}
+
+\subsection{OR}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{OR_t_graph.png}\\
+\includegraphics[width=0.7\textwidth]{OR_t_training.png}
+\caption{\ttt{OR_t}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{OR_all_graph.png}\\
+\includegraphics[width=0.7\textwidth]{OR_all_training.png}
+\caption{\ttt{OR_all}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{OR_eps_L_graph.png}\\
+\includegraphics[width=0.7\textwidth]{OR_eps_L_training.png}
+\caption{\ttt{OR_eps_L}.}
+\end{figure}
+
+\subsection{XOR}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_all_graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_all_training.png}
+\caption{\ttt{XOR_all}.}
+\end{figure}
+
+\section{Extra conlcusions} 
+
+\end{document}
