@@ -1,8 +1,8 @@
-"""Train a tight-binding grid to learn a logic gate.
+"""Train a tight-binding network to learn a logic gate.
 
-Change the settings below and run:  python main.py
-Each run is saved in results/<date>-<time>_<gate>_<rule>_seed<seed>/ with:
-    summary.json  settings, final cost, smallest gap and accuracy
+Change the settings below (including which network, GRAPH) and run:  python main.py
+Each run is saved in results/<date>-<time>_<gate>_<graph>_<rule>_seed<seed>/ with:
+    summary.json  settings, final cost, smallest gap, accuracy and input/target/output per case
     results.npz   initial and trained parameters, cost and gap per epoch, predictions
     graph.png     network before and after training
     training.png  cost and gap per epoch
@@ -18,69 +18,100 @@ import tight_b_net as tb
 
 # ---- experiment settings ----
 GATE = "OR"
-ROWS, COLS = 3, 3
+GRAPH, GRAPH_PARAMS = "grid", {"rows": 3, "cols": 3}   # "chain", "ring", "grid" or "diamond"
 IN_SITES, OUT_SITES = [0, 2], [7]
+# example diamond: 2 inputs, layers 2-3-4-3-2-1, output is the last site (negative = counted from the end)
+# GRAPH, GRAPH_PARAMS = "diamond", {"n_in": 2, "max_width": 4, "n_out": 1}
+# IN_SITES, OUT_SITES = [0, 1], [-1]
 N_ELECTRONS = 1
 X_OFF, X_ON = 0.0, 1.0     # input potential for bit 0 / 1
 Y_OFF, Y_ON = 0.1, 0.5     # target occupation for bit 0 / 1
-RULE, BETA, ETA, N_EPOCHS = "ep", 1e-3, 0.1, 2000 
+RULE, BETA, ETA, N_EPOCHS = "ep", 1e-3, 0.1, 10000 
 SEED = 1
 
 
 def main():
     # network and data
-    n_sites, edges = tb.grid(ROWS, COLS)
+    n_sites, edges, positions = tb.build_graph(GRAPH, **GRAPH_PARAMS)
+    in_sites = [i % n_sites for i in IN_SITES] # turns negative indices like -1 into the real site index
+    out_sites = [i % n_sites for i in OUT_SITES]
     X, Y = tb.logic_gate(GATE, X_OFF, X_ON, Y_OFF, Y_ON)
     eps0, t0 = tb.init_params(n_sites, len(edges), SEED)
 
     # training
-    eps, t, losses, gaps = tb.train(eps0, t0, edges, X, Y, IN_SITES, OUT_SITES, N_ELECTRONS,
+    eps, t, losses, gaps = tb.train(eps0, t0, edges, X, Y, in_sites, out_sites, N_ELECTRONS,
                                     rule=RULE, beta=BETA, eta=ETA, n_epochs=N_EPOCHS)
 
     # evaluation
-    Y_pred = tb.predict(eps, t, edges, X, IN_SITES, OUT_SITES, N_ELECTRONS)
+    Y_pred = tb.predict(eps, t, edges, X, in_sites, out_sites, N_ELECTRONS)
     accuracy = tb.accuracy(Y_pred, Y, threshold=(Y_OFF + Y_ON) / 2)
 
     # saving
     run_dir = make_run_dir()
-    save_results(run_dir, eps0, t0, eps, t, edges, losses, gaps, X, Y, Y_pred, accuracy)
-    tb.save_figure(tb.plot_before_after(eps0, t0, eps, t, edges, tb.grid_positions(ROWS, COLS),
-                                        IN_SITES, OUT_SITES), run_dir / "graph.png")
+    save_results(run_dir, n_sites, in_sites, out_sites, eps0, t0, eps, t, edges, losses, gaps,
+                 X, Y, Y_pred, accuracy)
+    tb.save_figure(tb.plot_before_after(eps0, t0, eps, t, edges, positions,
+                                        in_sites, out_sites), run_dir / "graph.png")
     tb.save_figure(tb.plot_training(losses, gaps, beta=BETA if RULE == "ep" else None),
                    run_dir / "training.png")
 
-    print_report(X, Y, Y_pred, losses, gaps, accuracy, run_dir)
+    print_report(n_sites, X, Y, Y_pred, losses, gaps, accuracy, run_dir)
 
 
 def make_run_dir():
-    """This is to save the run in a new folder results/<date>-<time>_<gate>_<rule>_seed<seed>/ next to this file."""
-    name = f"{datetime.now():%Y%m%d-%H%M%S}_{GATE}_{RULE}_seed{SEED}"
+    """This is to save the run in a new folder results/<date>-<time>_<gate>_<graph>_<rule>_seed<seed>/ next to this file."""
+    name = f"{datetime.now():%Y%m%d-%H%M%S}_{GATE}_{GRAPH}_{RULE}_seed{SEED}"
     run_dir = Path(__file__).parent / "results" / name
     run_dir.mkdir(parents=True)
     return run_dir
 
 
-def save_results(run_dir, eps0, t0, eps, t, edges, losses, gaps, X, Y, Y_pred, accuracy):
+def save_results(run_dir, n_sites, in_sites, out_sites, eps0, t0, eps, t, edges, losses, gaps,
+                 X, Y, Y_pred, accuracy):
     summary = {
+        "date": datetime.now().isoformat(timespec="seconds"),
         "settings": {
-            "gate": GATE, "rows": ROWS, "cols": COLS,
-            "in_sites": IN_SITES, "out_sites": OUT_SITES, "n_electrons": N_ELECTRONS,
+            "gate": GATE, "graph": GRAPH, "graph_params": GRAPH_PARAMS, "n_sites": n_sites,
+            "in_sites": in_sites, "out_sites": out_sites, "n_electrons": N_ELECTRONS,
             "x_off": X_OFF, "x_on": X_ON, "y_off": Y_OFF, "y_on": Y_ON,
             "rule": RULE, "beta": BETA, "eta": ETA, "n_epochs": N_EPOCHS, "seed": SEED,
         },
-        "final_cost": losses[-1],
-        "min_gap": min(gaps),
-        "accuracy": accuracy,
-        "date": datetime.now().isoformat(timespec="seconds"),
+        "final_cost": float(f"{float(losses[-1]):.4g}"),
+        "min_gap": float(f"{float(min(gaps)):.4g}"),
+        "accuracy": float(accuracy),
+        "predictions": [
+            {"input": rounded(x), "target": rounded(y), "output": rounded(y_pred)}
+            for x, y, y_pred in zip(X, Y, Y_pred)
+        ],
     }
-    (run_dir / "summary.json").write_text(json.dumps(summary, indent=2))
+    (run_dir / "summary.json").write_text(format_json(summary) + "\n")
 
     np.savez(run_dir / "results.npz", eps0=eps0, t0=t0, eps=eps, t=t, edges=edges,
              losses=losses, gaps=gaps, X=X, Y=Y, Y_pred=Y_pred)
 
 
-def print_report(X, Y, Y_pred, losses, gaps, accuracy, run_dir):
-    print(f"{GATE} on a {ROWS}x{COLS} grid, rule={RULE}, seed={SEED}")
+def rounded(values, decimals=4):
+    """This is to turn an array into a plain list of rounded numbers for the json file."""
+    return np.round(np.asarray(values, dtype=float), decimals).tolist()
+
+
+def format_json(obj, level=0):
+    """This is to write json with short lists and rows on one line instead of one number per line."""
+    one_line = json.dumps(obj)
+    if not isinstance(obj, (dict, list)) or (level > 0 and len(one_line) <= 80):
+        return one_line
+    pad = "  " * (level + 1)
+    if isinstance(obj, dict):
+        items = [f"{pad}{json.dumps(key)}: {format_json(value, level + 1)}" for key, value in obj.items()]
+        start, end = "{", "}"
+    else:
+        items = [pad + format_json(value, level + 1) for value in obj]
+        start, end = "[", "]"
+    return start + "\n" + ",\n".join(items) + "\n" + "  " * level + end
+
+
+def print_report(n_sites, X, Y, Y_pred, losses, gaps, accuracy, run_dir):
+    print(f"{GATE} on a {GRAPH} {GRAPH_PARAMS} ({n_sites} sites), rule={RULE}, seed={SEED}")
     print(f"final cost {losses[-1]:.3e}   smallest gap {min(gaps):.3e}   accuracy {accuracy:.0%}")
     for x, y, y_pred in zip(X, Y, Y_pred):
         print(f"  input {np.asarray(x)}   target {np.asarray(y)}   output {np.round(y_pred, 3)}")

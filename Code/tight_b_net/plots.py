@@ -1,6 +1,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
+from .graphs import diamond_widths
+
 TEXT, MUTED, GRID, BLUE = "#191919", "#666666", "#e5e5e5", "#257de0"
 
 
@@ -13,6 +15,13 @@ def circle_positions(n):
 def grid_positions(rows, cols):
     """Positions matching graphs.grid: site r * cols + c at (c, -r)."""
     return np.array([(c, -r) for r in range(rows) for c in range(cols)], dtype=float)
+
+
+def diamond_positions(n_in, max_width, n_out):
+    """Positions matching graphs.diamond: one row per layer from top to bottom, each row centred."""
+    widths = diamond_widths(n_in, max_width, n_out)
+    return np.array([(j - (width - 1) / 2, -layer)
+                     for layer, width in enumerate(widths) for j in range(width)], dtype=float)
 
 
 def plot_graph(eps, t, edges, pos=None, in_sites=(), out_sites=(), ax=None, max_width=8.0,

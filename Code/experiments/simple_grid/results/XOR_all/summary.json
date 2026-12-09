@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-08T16:42:50",
+  "settings": {
+    "gate": "XOR",
+    "rows": 3,
+    "cols": 3,
+    "in_sites": [0, 2],
+    "out_sites": [7],
+    "n_electrons": 1,
+    "x_off": 0.0,
+    "x_on": 1.0,
+    "y_off": 0.1,
+    "y_on": 0.5,
+    "rule": "ep",
+    "beta": 0.001,
+    "eta": 0.1,
+    "n_epochs": 2000,
+    "seed": 1
+  },
+  "final_cost": 0.02018,
+  "min_gap": 1.305,
+  "accuracy": 0.5,
+  "predictions": [
+    {"input": [0.0, 0.0], "target": [0.1], "output": [0.2912]},
+    {"input": [0.0, 1.0], "target": [0.5], "output": [0.3019]},
+    {"input": [1.0, 0.0], "target": [0.5], "output": [0.299]},
+    {"input": [1.0, 1.0], "target": [0.1], "output": [0.3099]}
+  ]
+}

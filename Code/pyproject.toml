@@ -7,7 +7,7 @@ name = "tight_b_net"
 version = "0.1.0"
 description = "Tight-binding networks trained with equilibrium propagation"
 requires-python = ">=3.10"
-dependencies = ["jax", "numpy", "matplotlib"]
+dependencies = ["jax", "numpy", "matplotlib", "tqdm"]
 
 [tool.setuptools]
 packages = ["tight_b_net"]
