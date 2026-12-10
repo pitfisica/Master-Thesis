@@ -43,7 +43,7 @@ no metter what configuration, number of epochs i use the network can't predict c
 \section{Results}
 %=====================================================================
 
-The runs are in \ttt{Code/experiments/simple_grid/results/}. Which parameters were trained is read from \ttt{results.npz}
+The runs are in \ttt{Results\First runs\data}. Which parameters were trained is read from \ttt{results.npz}
 (which of $\varepsilon$, $t$ changed during training). The predictions are $\langle\hat n_7\rangle$ after training for each input
 (bits on sites 0 and 2).
 
@@ -77,6 +77,11 @@ Folder & Trained & Epochs & Final cost & (0,0) & (0,1) & (1,0) & (1,1)\\
 \section{Figures of each run}
 %=====================================================================
 
+For each run, the first figure shows the network before and after training and the cost and gap per epoch.
+The second shows how the output and the occupations of all sites change during training, for each input.
+The occupations are drawn at epoch 0 and then at log-spaced epochs up to the end of training
+(0, 10, 58, 342, 2000 for 2000 epochs; 0, 10, 100, 1000, 10000 for 10000 epochs), because most of the change happens early.
+
 \subsection{AND}
 
 \begin{figure}[H]
@@ -88,6 +93,13 @@ Folder & Trained & Epochs & Final cost & (0,0) & (0,1) & (1,0) & (1,1)\\
 
 \begin{figure}[H]
 \centering
+\includegraphics[width=0.7\textwidth]{AND_t_outputs.png}\\
+\includegraphics[width=0.85\textwidth]{AND_t_occupations.png}
+\caption{\ttt{AND_t}: output $\langle\hat n_7\rangle$ per epoch for each input (top) and occupations $\langle\hat n_i\rangle$ of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
 \includegraphics[width=0.7\textwidth]{AND_all_graph.png}\\
 \includegraphics[width=0.7\textwidth]{AND_all_training.png}
 \caption{\ttt{AND_all}.}
@@ -95,9 +107,23 @@ Folder & Trained & Epochs & Final cost & (0,0) & (0,1) & (1,0) & (1,1)\\
 
 \begin{figure}[H]
 \centering
+\includegraphics[width=0.7\textwidth]{AND_all_outputs.png}\\
+\includegraphics[width=0.85\textwidth]{AND_all_occupations.png}
+\caption{\ttt{AND_all}: output and occupations during training.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
 \includegraphics[width=0.7\textwidth]{AND_eps_L_graph.png}\\
 \includegraphics[width=0.7\textwidth]{AND_eps_L_training.png}
 \caption{\ttt{AND_eps_L}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{AND_eps_L_outputs.png}\\
+\includegraphics[width=0.85\textwidth]{AND_eps_L_occupations.png}
+\caption{\ttt{AND_eps_L}: output and occupations during training.}
 \end{figure}
 
 \subsection{OR}
@@ -111,9 +137,23 @@ Folder & Trained & Epochs & Final cost & (0,0) & (0,1) & (1,0) & (1,1)\\
 
 \begin{figure}[H]
 \centering
+\includegraphics[width=0.7\textwidth]{OR_t_outputs.png}\\
+\includegraphics[width=0.85\textwidth]{OR_t_occupations.png}
+\caption{\ttt{OR_t}: output and occupations during training.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
 \includegraphics[width=0.7\textwidth]{OR_all_graph.png}\\
 \includegraphics[width=0.7\textwidth]{OR_all_training.png}
 \caption{\ttt{OR_all}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{OR_all_outputs.png}\\
+\includegraphics[width=0.85\textwidth]{OR_all_occupations.png}
+\caption{\ttt{OR_all}: output and occupations during training.}
 \end{figure}
 
 \begin{figure}[H]
@@ -123,6 +163,13 @@ Folder & Trained & Epochs & Final cost & (0,0) & (0,1) & (1,0) & (1,1)\\
 \caption{\ttt{OR_eps_L}.}
 \end{figure}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{OR_eps_L_outputs.png}\\
+\includegraphics[width=0.85\textwidth]{OR_eps_L_occupations.png}
+\caption{\ttt{OR_eps_L}: output and occupations during training.}
+\end{figure}
+
 \subsection{XOR}
 
 \begin{figure}[H]
@@ -130,6 +177,13 @@ Folder & Trained & Epochs & Final cost & (0,0) & (0,1) & (1,0) & (1,1)\\
 \includegraphics[width=0.7\textwidth]{XOR_all_graph.png}\\
 \includegraphics[width=0.7\textwidth]{XOR_all_training.png}
 \caption{\ttt{XOR_all}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_all_outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_all_occupations.png}
+\caption{\ttt{XOR_all}: output and occupations during training.}
 \end{figure}
 
 \section{Extra conlcusions} 
