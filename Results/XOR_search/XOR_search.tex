@@ -1,0 +1,697 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+
+\graphicspath{{figures/}}
+\newcommand{\ttt}[1]{\texttt{\detokenize{#1}}}
+
+\title{XOR parameter search}
+\author{Pietro Romano}
+\date{Draft 10/12/2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+
+%=====================================================================
+\section{Setup}
+%=====================================================================
+
+All runs train the XOR gate with the same settings, except for the four searched parameters.
+
+\paragraph{Fixed.}
+\begin{itemize}
+  \item Rule: equilibrium propagation, $\beta=$1.0\times10^{-3}$$, 50000 epochs, seed 1,
+        $\varepsilon$ and $t$ both trained.
+  \item Initialisation: $\varepsilon_i\sim\mathcal N(0,0.1^2)$, $t_{ij}\sim\mathcal N(-1,0.1^2)$.
+  \item Targets: $\langle\hat n_{\text{out}}\rangle=0.1$ for bit 0 and $0.5$ for bit 1.
+        A prediction counts as correct when it is on the same side of $0.3$ as its target.
+  \item $4\times4$ grid (16 sites): input sites 0 and 3 (top corners), output site 13 (bottom row).
+  \item $3\times3$ grid (9 sites): input sites 0 and 2 (top corners), output site 7 (bottom middle).
+\end{itemize}
+
+\paragraph{Searched.}
+\begin{itemize}
+  \item Number of electrons $N_e = 1, 2, 3, 4$.
+  \item Learning rate $\eta = 0.1,\ 0.01$.
+  \item Input encoding $(x_0, x_1)$, the potential added to an input site for bit 0 and bit 1:
+        $(-1,1)$, $(0,1)$, $(0,2)$.
+  \item Grid: all 24 combinations on $4\times4$; 8 of them repeated on $3\times3$.
+\end{itemize}
+
+\paragraph{Gap check.} Training stops when $2\beta\max_k|g_k|$ is not smaller than the gap
+$E_{N_e+1}-E_{N_e}$. Such runs are kept up to the last complete epoch before the stop
+(``Full'' = no in the tables, ``Epochs'' = epochs done).
+
+\paragraph{Names and files.} Each run is called \ttt{XOR_<grid>_Ne<N_e>_eta<eta>_x<x_0>to<x_1>},
+e.g.\ \ttt{XOR_4x4_Ne2_eta0.1_x-1to1}. The runs are in \ttt{Code/experiments/XOR_search/runs/<name>/}
+(\ttt{summary.json}, \ttt{results.npz} and figures), produced by \ttt{sweep.py};
+this document is produced by \ttt{make_report.py}.
+
+%=====================================================================
+\section{Results}
+%=====================================================================
+
+\subsection{$4\times4$ grid}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{overview_4x4.png}
+\caption{Final cost (color, log scale; all costs below $10^{-10}$ have the same color) and accuracy (text) of the $4\times4$ runs.
+For runs stopped by the gap check the cost is the one of the last epoch done and the epoch of the stop is written.}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Runs on the $4\times4$ grid.}
+\label{tab:4x4}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cccc r cc r cccc}
+\toprule
+ & & & & & & & & \multicolumn{4}{c}{Output for input}\\
+\cmidrule(lr){9-12}
+$N_e$ & $\eta$ & $(x_0,x_1)$ & Full & Epochs & Final cost & Min gap & Acc. & (0,0) & (0,1) & (1,0) & (1,1)\\
+\midrule
+\multicolumn{8}{l}{\emph{XOR target}} & 0.1 & 0.5 & 0.5 & 0.1\\
+\midrule
+1 & 0.1 & $(-1,\,1)$ & yes & 50000 & $2.0\times10^{-2}$ & $8.3\times10^{-1}$ & 50\% & 0.298 & 0.300 & 0.300 & 0.301\\
+1 & 0.1 & $(0,\,1)$ & yes & 50000 & $2.0\times10^{-2}$ & $9.5\times10^{-1}$ & 50\% & 0.300 & 0.300 & 0.300 & 0.300\\
+1 & 0.1 & $(0,\,2)$ & yes & 50000 & $2.0\times10^{-2}$ & $9.4\times10^{-1}$ & 50\% & 0.299 & 0.300 & 0.300 & 0.301\\
+1 & 0.01 & $(-1,\,1)$ & yes & 50000 & $2.0\times10^{-2}$ & $8.3\times10^{-1}$ & 50\% & 0.296 & 0.299 & 0.301 & 0.303\\
+1 & 0.01 & $(0,\,1)$ & yes & 50000 & $2.0\times10^{-2}$ & $9.5\times10^{-1}$ & 50\% & 0.299 & 0.300 & 0.300 & 0.301\\
+1 & 0.01 & $(0,\,2)$ & yes & 50000 & $2.0\times10^{-2}$ & $9.4\times10^{-1}$ & 50\% & 0.298 & 0.300 & 0.300 & 0.302\\
+\midrule
+2 & 0.1 & $(-1,\,1)$ & yes & 50000 & $2.0\times10^{-2}$ & $1.5\times10^{-3}$ & 50\% & 0.299 & 0.299 & 0.300 & 0.301\\
+2 & 0.1 & $(0,\,1)$ & no & 5683 & $1.9\times10^{-2}$ & $1.1\times10^{-3}$ & 50\% & 0.297 & 0.275 & 0.273 & 0.263\\
+2 & 0.1 & $(0,\,2)$ & yes & 50000 & $2.0\times10^{-2}$ & $1.8\times10^{-3}$ & 50\% & 0.299 & 0.300 & 0.300 & 0.301\\
+2 & 0.01 & $(-1,\,1)$ & no & 10908 & $1.0\times10^{-2}$ & $2.3\times10^{-4}$ & 75\% & 0.130 & 0.341 & 0.287 & 0.291\\
+2 & 0.01 & $(0,\,1)$ & no & 14325 & $1.9\times10^{-2}$ & $9.5\times10^{-4}$ & 50\% & 0.296 & 0.249 & 0.283 & 0.277\\
+2 & 0.01 & $(0,\,2)$ & no & 14345 & $1.7\times10^{-2}$ & $6.7\times10^{-4}$ & 75\% & 0.276 & 0.310 & 0.261 & 0.249\\
+\midrule
+3 & 0.1 & $(-1,\,1)$ & yes & 50000 & $7.3\times10^{-25}$ & $4.5\times10^{-3}$ & 100\% & 0.100 & 0.500 & 0.500 & 0.100\\
+3 & 0.1 & $(0,\,1)$ & yes & 50000 & $2.0\times10^{-2}$ & $9.9\times10^{-4}$ & 50\% & 0.298 & 0.301 & 0.298 & 0.302\\
+3 & 0.1 & $(0,\,2)$ & yes & 50000 & $2.0\times10^{-2}$ & $2.8\times10^{-4}$ & 50\% & 0.300 & 0.300 & 0.300 & 0.300\\
+3 & 0.01 & $(-1,\,1)$ & yes & 50000 & $1.2\times10^{-3}$ & $2.9\times10^{-3}$ & 100\% & 0.073 & 0.465 & 0.461 & 0.161\\
+3 & 0.01 & $(0,\,1)$ & yes & 50000 & $2.0\times10^{-2}$ & $7.3\times10^{-1}$ & 50\% & 0.289 & 0.306 & 0.295 & 0.310\\
+3 & 0.01 & $(0,\,2)$ & yes & 50000 & $1.3\times10^{-2}$ & $4.4\times10^{-2}$ & 75\% & 0.100 & 0.367 & 0.365 & 0.366\\
+\midrule
+4 & 0.1 & $(-1,\,1)$ & yes & 50000 & $2.9\times10^{-28}$ & $4.1\times10^{-3}$ & 100\% & 0.100 & 0.500 & 0.500 & 0.100\\
+4 & 0.1 & $(0,\,1)$ & yes & 50000 & $6.8\times10^{-28}$ & $1.3\times10^{-3}$ & 100\% & 0.100 & 0.500 & 0.500 & 0.100\\
+4 & 0.1 & $(0,\,2)$ & yes & 50000 & $4.8\times10^{-28}$ & $2.1\times10^{-3}$ & 100\% & 0.100 & 0.500 & 0.500 & 0.100\\
+4 & 0.01 & $(-1,\,1)$ & yes & 50000 & $8.9\times10^{-28}$ & $1.8\times10^{-3}$ & 100\% & 0.100 & 0.500 & 0.500 & 0.100\\
+4 & 0.01 & $(0,\,1)$ & no & 8812 & $2.4\times10^{-3}$ & $5.7\times10^{-4}$ & 100\% & 0.296 & 0.422 & 0.453 & 0.198\\
+4 & 0.01 & $(0,\,2)$ & yes & 50000 & $1.2\times10^{-28}$ & $8.0\times10^{-4}$ & 100\% & 0.100 & 0.500 & 0.500 & 0.100\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{$3\times3$ grid}
+
+\begin{table}[H]
+\centering\small
+\caption{Runs on the $3\times3$ grid.}
+\label{tab:3x3}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cccc r cc r cccc}
+\toprule
+ & & & & & & & & \multicolumn{4}{c}{Output for input}\\
+\cmidrule(lr){9-12}
+$N_e$ & $\eta$ & $(x_0,x_1)$ & Full & Epochs & Final cost & Min gap & Acc. & (0,0) & (0,1) & (1,0) & (1,1)\\
+\midrule
+\multicolumn{8}{l}{\emph{XOR target}} & 0.1 & 0.5 & 0.5 & 0.1\\
+\midrule
+3 & 0.1 & $(-1,\,1)$ & no & 3058 & $7.0\times10^{-3}$ & $1.4\times10^{-3}$ & 100\% & 0.103 & 0.337 & 0.491 & 0.280\\
+3 & 0.01 & $(-1,\,1)$ & no & 11872 & $1.0\times10^{-2}$ & $5.2\times10^{-4}$ & 100\% & 0.152 & 0.352 & 0.355 & 0.287\\
+\midrule
+4 & 0.1 & $(-1,\,1)$ & yes & 50000 & $1.3\times10^{-2}$ & $7.7\times10^{-4}$ & 75\% & 0.100 & 0.366 & 0.366 & 0.366\\
+4 & 0.1 & $(0,\,1)$ & yes & 50000 & $3.0\times10^{-27}$ & $6.6\times10^{-4}$ & 100\% & 0.100 & 0.500 & 0.500 & 0.100\\
+4 & 0.1 & $(0,\,2)$ & yes & 50000 & $1.8\times10^{-22}$ & $4.6\times10^{-4}$ & 100\% & 0.100 & 0.500 & 0.500 & 0.100\\
+4 & 0.01 & $(-1,\,1)$ & yes & 50000 & $9.9\times10^{-3}$ & $8.6\times10^{-4}$ & 75\% & 0.104 & 0.497 & 0.300 & 0.297\\
+4 & 0.01 & $(0,\,1)$ & yes & 50000 & $2.0\times10^{-2}$ & $8.2\times10^{-4}$ & 50\% & 0.300 & 0.300 & 0.300 & 0.300\\
+4 & 0.01 & $(0,\,2)$ & no & 14736 & $5.4\times10^{-3}$ & $5.0\times10^{-4}$ & 100\% & 0.167 & 0.424 & 0.409 & 0.255\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+%=====================================================================
+\section{Figures of the $4\times4$ runs}
+%=====================================================================
+
+\subsection*{$N_e=1$, $\eta=0.1$, $(x_0,x_1)=(-1,1)$}
+\addcontentsline{toc}{subsection}{$N_e=1$, $\eta=0.1$, $(x_0,x_1)=(-1,1)$}
+Run \ttt{XOR_4x4_Ne1_eta0.1_x-1to1}. Final cost $2.0\times10^{-2}$, accuracy 50\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne1_eta0.1_x-1to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne1_eta0.1_x-1to1/training.png}
+\caption{\ttt{XOR_4x4_Ne1_eta0.1_x-1to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne1_eta0.1_x-1to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne1_eta0.1_x-1to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne1_eta0.1_x-1to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=1$, $\eta=0.1$, $(x_0,x_1)=(0,1)$}
+\addcontentsline{toc}{subsection}{$N_e=1$, $\eta=0.1$, $(x_0,x_1)=(0,1)$}
+Run \ttt{XOR_4x4_Ne1_eta0.1_x0to1}. Final cost $2.0\times10^{-2}$, accuracy 50\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne1_eta0.1_x0to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne1_eta0.1_x0to1/training.png}
+\caption{\ttt{XOR_4x4_Ne1_eta0.1_x0to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne1_eta0.1_x0to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne1_eta0.1_x0to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne1_eta0.1_x0to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=1$, $\eta=0.1$, $(x_0,x_1)=(0,2)$}
+\addcontentsline{toc}{subsection}{$N_e=1$, $\eta=0.1$, $(x_0,x_1)=(0,2)$}
+Run \ttt{XOR_4x4_Ne1_eta0.1_x0to2}. Final cost $2.0\times10^{-2}$, accuracy 50\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne1_eta0.1_x0to2/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne1_eta0.1_x0to2/training.png}
+\caption{\ttt{XOR_4x4_Ne1_eta0.1_x0to2}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne1_eta0.1_x0to2/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne1_eta0.1_x0to2/occupations.png}
+\caption{\ttt{XOR_4x4_Ne1_eta0.1_x0to2}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=1$, $\eta=0.01$, $(x_0,x_1)=(-1,1)$}
+\addcontentsline{toc}{subsection}{$N_e=1$, $\eta=0.01$, $(x_0,x_1)=(-1,1)$}
+Run \ttt{XOR_4x4_Ne1_eta0.01_x-1to1}. Final cost $2.0\times10^{-2}$, accuracy 50\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne1_eta0.01_x-1to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne1_eta0.01_x-1to1/training.png}
+\caption{\ttt{XOR_4x4_Ne1_eta0.01_x-1to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne1_eta0.01_x-1to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne1_eta0.01_x-1to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne1_eta0.01_x-1to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=1$, $\eta=0.01$, $(x_0,x_1)=(0,1)$}
+\addcontentsline{toc}{subsection}{$N_e=1$, $\eta=0.01$, $(x_0,x_1)=(0,1)$}
+Run \ttt{XOR_4x4_Ne1_eta0.01_x0to1}. Final cost $2.0\times10^{-2}$, accuracy 50\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne1_eta0.01_x0to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne1_eta0.01_x0to1/training.png}
+\caption{\ttt{XOR_4x4_Ne1_eta0.01_x0to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne1_eta0.01_x0to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne1_eta0.01_x0to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne1_eta0.01_x0to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=1$, $\eta=0.01$, $(x_0,x_1)=(0,2)$}
+\addcontentsline{toc}{subsection}{$N_e=1$, $\eta=0.01$, $(x_0,x_1)=(0,2)$}
+Run \ttt{XOR_4x4_Ne1_eta0.01_x0to2}. Final cost $2.0\times10^{-2}$, accuracy 50\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne1_eta0.01_x0to2/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne1_eta0.01_x0to2/training.png}
+\caption{\ttt{XOR_4x4_Ne1_eta0.01_x0to2}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne1_eta0.01_x0to2/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne1_eta0.01_x0to2/occupations.png}
+\caption{\ttt{XOR_4x4_Ne1_eta0.01_x0to2}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=2$, $\eta=0.1$, $(x_0,x_1)=(-1,1)$}
+\addcontentsline{toc}{subsection}{$N_e=2$, $\eta=0.1$, $(x_0,x_1)=(-1,1)$}
+Run \ttt{XOR_4x4_Ne2_eta0.1_x-1to1}. Final cost $2.0\times10^{-2}$, accuracy 50\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne2_eta0.1_x-1to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne2_eta0.1_x-1to1/training.png}
+\caption{\ttt{XOR_4x4_Ne2_eta0.1_x-1to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne2_eta0.1_x-1to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne2_eta0.1_x-1to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne2_eta0.1_x-1to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=2$, $\eta=0.1$, $(x_0,x_1)=(0,1)$}
+\addcontentsline{toc}{subsection}{$N_e=2$, $\eta=0.1$, $(x_0,x_1)=(0,1)$}
+Run \ttt{XOR_4x4_Ne2_eta0.1_x0to1}, stopped by the gap check in epoch 5683. Final cost $1.9\times10^{-2}$, accuracy 50\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne2_eta0.1_x0to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne2_eta0.1_x0to1/training.png}
+\caption{\ttt{XOR_4x4_Ne2_eta0.1_x0to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne2_eta0.1_x0to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne2_eta0.1_x0to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne2_eta0.1_x0to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=2$, $\eta=0.1$, $(x_0,x_1)=(0,2)$}
+\addcontentsline{toc}{subsection}{$N_e=2$, $\eta=0.1$, $(x_0,x_1)=(0,2)$}
+Run \ttt{XOR_4x4_Ne2_eta0.1_x0to2}. Final cost $2.0\times10^{-2}$, accuracy 50\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne2_eta0.1_x0to2/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne2_eta0.1_x0to2/training.png}
+\caption{\ttt{XOR_4x4_Ne2_eta0.1_x0to2}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne2_eta0.1_x0to2/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne2_eta0.1_x0to2/occupations.png}
+\caption{\ttt{XOR_4x4_Ne2_eta0.1_x0to2}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=2$, $\eta=0.01$, $(x_0,x_1)=(-1,1)$}
+\addcontentsline{toc}{subsection}{$N_e=2$, $\eta=0.01$, $(x_0,x_1)=(-1,1)$}
+Run \ttt{XOR_4x4_Ne2_eta0.01_x-1to1}, stopped by the gap check in epoch 10908. Final cost $1.0\times10^{-2}$, accuracy 75\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne2_eta0.01_x-1to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne2_eta0.01_x-1to1/training.png}
+\caption{\ttt{XOR_4x4_Ne2_eta0.01_x-1to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne2_eta0.01_x-1to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne2_eta0.01_x-1to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne2_eta0.01_x-1to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=2$, $\eta=0.01$, $(x_0,x_1)=(0,1)$}
+\addcontentsline{toc}{subsection}{$N_e=2$, $\eta=0.01$, $(x_0,x_1)=(0,1)$}
+Run \ttt{XOR_4x4_Ne2_eta0.01_x0to1}, stopped by the gap check in epoch 14325. Final cost $1.9\times10^{-2}$, accuracy 50\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne2_eta0.01_x0to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne2_eta0.01_x0to1/training.png}
+\caption{\ttt{XOR_4x4_Ne2_eta0.01_x0to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne2_eta0.01_x0to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne2_eta0.01_x0to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne2_eta0.01_x0to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=2$, $\eta=0.01$, $(x_0,x_1)=(0,2)$}
+\addcontentsline{toc}{subsection}{$N_e=2$, $\eta=0.01$, $(x_0,x_1)=(0,2)$}
+Run \ttt{XOR_4x4_Ne2_eta0.01_x0to2}, stopped by the gap check in epoch 14345. Final cost $1.7\times10^{-2}$, accuracy 75\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne2_eta0.01_x0to2/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne2_eta0.01_x0to2/training.png}
+\caption{\ttt{XOR_4x4_Ne2_eta0.01_x0to2}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne2_eta0.01_x0to2/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne2_eta0.01_x0to2/occupations.png}
+\caption{\ttt{XOR_4x4_Ne2_eta0.01_x0to2}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=3$, $\eta=0.1$, $(x_0,x_1)=(-1,1)$}
+\addcontentsline{toc}{subsection}{$N_e=3$, $\eta=0.1$, $(x_0,x_1)=(-1,1)$}
+Run \ttt{XOR_4x4_Ne3_eta0.1_x-1to1}. Final cost $7.3\times10^{-25}$, accuracy 100\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne3_eta0.1_x-1to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne3_eta0.1_x-1to1/training.png}
+\caption{\ttt{XOR_4x4_Ne3_eta0.1_x-1to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne3_eta0.1_x-1to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne3_eta0.1_x-1to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne3_eta0.1_x-1to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=3$, $\eta=0.1$, $(x_0,x_1)=(0,1)$}
+\addcontentsline{toc}{subsection}{$N_e=3$, $\eta=0.1$, $(x_0,x_1)=(0,1)$}
+Run \ttt{XOR_4x4_Ne3_eta0.1_x0to1}. Final cost $2.0\times10^{-2}$, accuracy 50\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne3_eta0.1_x0to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne3_eta0.1_x0to1/training.png}
+\caption{\ttt{XOR_4x4_Ne3_eta0.1_x0to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne3_eta0.1_x0to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne3_eta0.1_x0to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne3_eta0.1_x0to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=3$, $\eta=0.1$, $(x_0,x_1)=(0,2)$}
+\addcontentsline{toc}{subsection}{$N_e=3$, $\eta=0.1$, $(x_0,x_1)=(0,2)$}
+Run \ttt{XOR_4x4_Ne3_eta0.1_x0to2}. Final cost $2.0\times10^{-2}$, accuracy 50\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne3_eta0.1_x0to2/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne3_eta0.1_x0to2/training.png}
+\caption{\ttt{XOR_4x4_Ne3_eta0.1_x0to2}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne3_eta0.1_x0to2/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne3_eta0.1_x0to2/occupations.png}
+\caption{\ttt{XOR_4x4_Ne3_eta0.1_x0to2}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=3$, $\eta=0.01$, $(x_0,x_1)=(-1,1)$}
+\addcontentsline{toc}{subsection}{$N_e=3$, $\eta=0.01$, $(x_0,x_1)=(-1,1)$}
+Run \ttt{XOR_4x4_Ne3_eta0.01_x-1to1}. Final cost $1.2\times10^{-3}$, accuracy 100\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne3_eta0.01_x-1to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne3_eta0.01_x-1to1/training.png}
+\caption{\ttt{XOR_4x4_Ne3_eta0.01_x-1to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne3_eta0.01_x-1to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne3_eta0.01_x-1to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne3_eta0.01_x-1to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=3$, $\eta=0.01$, $(x_0,x_1)=(0,1)$}
+\addcontentsline{toc}{subsection}{$N_e=3$, $\eta=0.01$, $(x_0,x_1)=(0,1)$}
+Run \ttt{XOR_4x4_Ne3_eta0.01_x0to1}. Final cost $2.0\times10^{-2}$, accuracy 50\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne3_eta0.01_x0to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne3_eta0.01_x0to1/training.png}
+\caption{\ttt{XOR_4x4_Ne3_eta0.01_x0to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne3_eta0.01_x0to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne3_eta0.01_x0to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne3_eta0.01_x0to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=3$, $\eta=0.01$, $(x_0,x_1)=(0,2)$}
+\addcontentsline{toc}{subsection}{$N_e=3$, $\eta=0.01$, $(x_0,x_1)=(0,2)$}
+Run \ttt{XOR_4x4_Ne3_eta0.01_x0to2}. Final cost $1.3\times10^{-2}$, accuracy 75\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne3_eta0.01_x0to2/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne3_eta0.01_x0to2/training.png}
+\caption{\ttt{XOR_4x4_Ne3_eta0.01_x0to2}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne3_eta0.01_x0to2/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne3_eta0.01_x0to2/occupations.png}
+\caption{\ttt{XOR_4x4_Ne3_eta0.01_x0to2}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=4$, $\eta=0.1$, $(x_0,x_1)=(-1,1)$}
+\addcontentsline{toc}{subsection}{$N_e=4$, $\eta=0.1$, $(x_0,x_1)=(-1,1)$}
+Run \ttt{XOR_4x4_Ne4_eta0.1_x-1to1}. Final cost $2.9\times10^{-28}$, accuracy 100\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne4_eta0.1_x-1to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne4_eta0.1_x-1to1/training.png}
+\caption{\ttt{XOR_4x4_Ne4_eta0.1_x-1to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne4_eta0.1_x-1to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne4_eta0.1_x-1to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne4_eta0.1_x-1to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=4$, $\eta=0.1$, $(x_0,x_1)=(0,1)$}
+\addcontentsline{toc}{subsection}{$N_e=4$, $\eta=0.1$, $(x_0,x_1)=(0,1)$}
+Run \ttt{XOR_4x4_Ne4_eta0.1_x0to1}. Final cost $6.8\times10^{-28}$, accuracy 100\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne4_eta0.1_x0to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne4_eta0.1_x0to1/training.png}
+\caption{\ttt{XOR_4x4_Ne4_eta0.1_x0to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne4_eta0.1_x0to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne4_eta0.1_x0to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne4_eta0.1_x0to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=4$, $\eta=0.1$, $(x_0,x_1)=(0,2)$}
+\addcontentsline{toc}{subsection}{$N_e=4$, $\eta=0.1$, $(x_0,x_1)=(0,2)$}
+Run \ttt{XOR_4x4_Ne4_eta0.1_x0to2}. Final cost $4.8\times10^{-28}$, accuracy 100\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne4_eta0.1_x0to2/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne4_eta0.1_x0to2/training.png}
+\caption{\ttt{XOR_4x4_Ne4_eta0.1_x0to2}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne4_eta0.1_x0to2/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne4_eta0.1_x0to2/occupations.png}
+\caption{\ttt{XOR_4x4_Ne4_eta0.1_x0to2}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=4$, $\eta=0.01$, $(x_0,x_1)=(-1,1)$}
+\addcontentsline{toc}{subsection}{$N_e=4$, $\eta=0.01$, $(x_0,x_1)=(-1,1)$}
+Run \ttt{XOR_4x4_Ne4_eta0.01_x-1to1}. Final cost $8.9\times10^{-28}$, accuracy 100\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne4_eta0.01_x-1to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne4_eta0.01_x-1to1/training.png}
+\caption{\ttt{XOR_4x4_Ne4_eta0.01_x-1to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne4_eta0.01_x-1to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne4_eta0.01_x-1to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne4_eta0.01_x-1to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=4$, $\eta=0.01$, $(x_0,x_1)=(0,1)$}
+\addcontentsline{toc}{subsection}{$N_e=4$, $\eta=0.01$, $(x_0,x_1)=(0,1)$}
+Run \ttt{XOR_4x4_Ne4_eta0.01_x0to1}, stopped by the gap check in epoch 8812. Final cost $2.4\times10^{-3}$, accuracy 100\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne4_eta0.01_x0to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne4_eta0.01_x0to1/training.png}
+\caption{\ttt{XOR_4x4_Ne4_eta0.01_x0to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne4_eta0.01_x0to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne4_eta0.01_x0to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne4_eta0.01_x0to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=4$, $\eta=0.01$, $(x_0,x_1)=(0,2)$}
+\addcontentsline{toc}{subsection}{$N_e=4$, $\eta=0.01$, $(x_0,x_1)=(0,2)$}
+Run \ttt{XOR_4x4_Ne4_eta0.01_x0to2}. Final cost $1.2\times10^{-28}$, accuracy 100\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne4_eta0.01_x0to2/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_4x4_Ne4_eta0.01_x0to2/training.png}
+\caption{\ttt{XOR_4x4_Ne4_eta0.01_x0to2}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_4x4_Ne4_eta0.01_x0to2/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_4x4_Ne4_eta0.01_x0to2/occupations.png}
+\caption{\ttt{XOR_4x4_Ne4_eta0.01_x0to2}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+%=====================================================================
+\section{Figures of the $3\times3$ runs}
+%=====================================================================
+
+\subsection*{$N_e=3$, $\eta=0.1$, $(x_0,x_1)=(-1,1)$}
+\addcontentsline{toc}{subsection}{$N_e=3$, $\eta=0.1$, $(x_0,x_1)=(-1,1)$}
+Run \ttt{XOR_3x3_Ne3_eta0.1_x-1to1}, stopped by the gap check in epoch 3058. Final cost $7.0\times10^{-3}$, accuracy 100\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_3x3_Ne3_eta0.1_x-1to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_3x3_Ne3_eta0.1_x-1to1/training.png}
+\caption{\ttt{XOR_3x3_Ne3_eta0.1_x-1to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_3x3_Ne3_eta0.1_x-1to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_3x3_Ne3_eta0.1_x-1to1/occupations.png}
+\caption{\ttt{XOR_3x3_Ne3_eta0.1_x-1to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=3$, $\eta=0.01$, $(x_0,x_1)=(-1,1)$}
+\addcontentsline{toc}{subsection}{$N_e=3$, $\eta=0.01$, $(x_0,x_1)=(-1,1)$}
+Run \ttt{XOR_3x3_Ne3_eta0.01_x-1to1}, stopped by the gap check in epoch 11872. Final cost $1.0\times10^{-2}$, accuracy 100\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_3x3_Ne3_eta0.01_x-1to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_3x3_Ne3_eta0.01_x-1to1/training.png}
+\caption{\ttt{XOR_3x3_Ne3_eta0.01_x-1to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_3x3_Ne3_eta0.01_x-1to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_3x3_Ne3_eta0.01_x-1to1/occupations.png}
+\caption{\ttt{XOR_3x3_Ne3_eta0.01_x-1to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=4$, $\eta=0.1$, $(x_0,x_1)=(-1,1)$}
+\addcontentsline{toc}{subsection}{$N_e=4$, $\eta=0.1$, $(x_0,x_1)=(-1,1)$}
+Run \ttt{XOR_3x3_Ne4_eta0.1_x-1to1}. Final cost $1.3\times10^{-2}$, accuracy 75\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_3x3_Ne4_eta0.1_x-1to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_3x3_Ne4_eta0.1_x-1to1/training.png}
+\caption{\ttt{XOR_3x3_Ne4_eta0.1_x-1to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_3x3_Ne4_eta0.1_x-1to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_3x3_Ne4_eta0.1_x-1to1/occupations.png}
+\caption{\ttt{XOR_3x3_Ne4_eta0.1_x-1to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=4$, $\eta=0.1$, $(x_0,x_1)=(0,1)$}
+\addcontentsline{toc}{subsection}{$N_e=4$, $\eta=0.1$, $(x_0,x_1)=(0,1)$}
+Run \ttt{XOR_3x3_Ne4_eta0.1_x0to1}. Final cost $3.0\times10^{-27}$, accuracy 100\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_3x3_Ne4_eta0.1_x0to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_3x3_Ne4_eta0.1_x0to1/training.png}
+\caption{\ttt{XOR_3x3_Ne4_eta0.1_x0to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_3x3_Ne4_eta0.1_x0to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_3x3_Ne4_eta0.1_x0to1/occupations.png}
+\caption{\ttt{XOR_3x3_Ne4_eta0.1_x0to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=4$, $\eta=0.1$, $(x_0,x_1)=(0,2)$}
+\addcontentsline{toc}{subsection}{$N_e=4$, $\eta=0.1$, $(x_0,x_1)=(0,2)$}
+Run \ttt{XOR_3x3_Ne4_eta0.1_x0to2}. Final cost $1.8\times10^{-22}$, accuracy 100\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_3x3_Ne4_eta0.1_x0to2/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_3x3_Ne4_eta0.1_x0to2/training.png}
+\caption{\ttt{XOR_3x3_Ne4_eta0.1_x0to2}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_3x3_Ne4_eta0.1_x0to2/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_3x3_Ne4_eta0.1_x0to2/occupations.png}
+\caption{\ttt{XOR_3x3_Ne4_eta0.1_x0to2}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=4$, $\eta=0.01$, $(x_0,x_1)=(-1,1)$}
+\addcontentsline{toc}{subsection}{$N_e=4$, $\eta=0.01$, $(x_0,x_1)=(-1,1)$}
+Run \ttt{XOR_3x3_Ne4_eta0.01_x-1to1}. Final cost $9.9\times10^{-3}$, accuracy 75\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_3x3_Ne4_eta0.01_x-1to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_3x3_Ne4_eta0.01_x-1to1/training.png}
+\caption{\ttt{XOR_3x3_Ne4_eta0.01_x-1to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_3x3_Ne4_eta0.01_x-1to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_3x3_Ne4_eta0.01_x-1to1/occupations.png}
+\caption{\ttt{XOR_3x3_Ne4_eta0.01_x-1to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=4$, $\eta=0.01$, $(x_0,x_1)=(0,1)$}
+\addcontentsline{toc}{subsection}{$N_e=4$, $\eta=0.01$, $(x_0,x_1)=(0,1)$}
+Run \ttt{XOR_3x3_Ne4_eta0.01_x0to1}. Final cost $2.0\times10^{-2}$, accuracy 50\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_3x3_Ne4_eta0.01_x0to1/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_3x3_Ne4_eta0.01_x0to1/training.png}
+\caption{\ttt{XOR_3x3_Ne4_eta0.01_x0to1}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_3x3_Ne4_eta0.01_x0to1/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_3x3_Ne4_eta0.01_x0to1/occupations.png}
+\caption{\ttt{XOR_3x3_Ne4_eta0.01_x0to1}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\subsection*{$N_e=4$, $\eta=0.01$, $(x_0,x_1)=(0,2)$}
+\addcontentsline{toc}{subsection}{$N_e=4$, $\eta=0.01$, $(x_0,x_1)=(0,2)$}
+Run \ttt{XOR_3x3_Ne4_eta0.01_x0to2}, stopped by the gap check in epoch 14736. Final cost $5.4\times10^{-3}$, accuracy 100\%.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{XOR_3x3_Ne4_eta0.01_x0to2/graph.png}\\
+\includegraphics[width=0.7\textwidth]{XOR_3x3_Ne4_eta0.01_x0to2/training.png}
+\caption{\ttt{XOR_3x3_Ne4_eta0.01_x0to2}: network before and after training, cost and gap per epoch.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{XOR_3x3_Ne4_eta0.01_x0to2/outputs.png}\\
+\includegraphics[width=0.85\textwidth]{XOR_3x3_Ne4_eta0.01_x0to2/occupations.png}
+\caption{\ttt{XOR_3x3_Ne4_eta0.01_x0to2}: output per epoch for each input (top) and occupations of all sites at five moments of training, one row per input (bottom).}
+\end{figure}
+\clearpage
+
+\end{document}

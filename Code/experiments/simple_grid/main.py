@@ -20,18 +20,19 @@ import numpy as np
 import tight_b_net as tb
 
 # ---- experiment settings ----
-GATE = "OR"
-GRAPH, GRAPH_PARAMS = "grid", {"rows": 3, "cols": 3}   # "chain", "ring", "grid" or "diamond"
-IN_SITES, OUT_SITES = [0,2], [7]
+GATE = "XOR"
+GRAPH, GRAPH_PARAMS = "grid", {"rows": 4, "cols": 4}   # "chain", "ring", "grid" or "diamond"
+IN_SITES, OUT_SITES = [0,3], [13]
 # example diamond: 2 inputs, layers 2-3-4-3-2-1, output is the last site (negative = counted from the end)
 #GRAPH, GRAPH_PARAMS = "diamond", {"n_in": 2, "max_width": 6, "n_out": 1}
 #IN_SITES, OUT_SITES = [0, 1], [16]
-N_ELECTRONS = 1
+N_ELECTRONS = 4
 X_OFF, X_ON = 0.0, 1.0     # input potential for bit 0 / 1
 Y_OFF, Y_ON = 0.1, 0.5     # target occupation for bit 0 / 1
-RULE, BETA, ETA, N_EPOCHS = "ep", 1e-3, 0.1, 4000 
+RULE, BETA, ETA, N_EPOCHS = "ep", 1e-3, 0.1, 50000 
 TRAIN_EPS, TRAIN_T = True, True   # False keeps the potentials eps / the hoppings t fixed
 SEED = 1
+# ----- plotting -----
 N_SNAPSHOTS = 5   # moments in training drawn in occupations.png, from epoch 0 to N_EPOCHS; 0 = off
 SNAPSHOT_POWER = 2   # spacing of the snapshots: 1 = even, 2 = quadratic (denser early in training)
 

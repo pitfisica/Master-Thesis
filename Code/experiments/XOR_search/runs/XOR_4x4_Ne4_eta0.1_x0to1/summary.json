@@ -1,0 +1,87 @@
+{
+  "name": "XOR_4x4_Ne4_eta0.1_x0to1",
+  "date": "2026-12-10T14:01:33",
+  "settings": {
+    "gate": "XOR",
+    "graph": "grid",
+    "graph_params": {
+      "rows": 4,
+      "cols": 4
+    },
+    "n_sites": 16,
+    "in_sites": [
+      0,
+      3
+    ],
+    "out_sites": [
+      13
+    ],
+    "n_electrons": 4,
+    "x_off": 0.0,
+    "x_on": 1.0,
+    "y_off": 0.1,
+    "y_on": 0.5,
+    "rule": "ep",
+    "beta": 0.001,
+    "eta": 0.1,
+    "n_epochs": 50000,
+    "seed": 1
+  },
+  "status": "completed",
+  "epochs_done": 50000,
+  "stop_message": null,
+  "final_cost": 6.843e-28,
+  "min_gap": 0.001252,
+  "final_gap": 0.003032,
+  "accuracy": 1.0,
+  "predictions": [
+    {
+      "input": [
+        0.0,
+        0.0
+      ],
+      "target": [
+        0.1
+      ],
+      "output": [
+        0.1
+      ]
+    },
+    {
+      "input": [
+        0.0,
+        1.0
+      ],
+      "target": [
+        0.5
+      ],
+      "output": [
+        0.5
+      ]
+    },
+    {
+      "input": [
+        1.0,
+        0.0
+      ],
+      "target": [
+        0.5
+      ],
+      "output": [
+        0.5
+      ]
+    },
+    {
+      "input": [
+        1.0,
+        1.0
+      ],
+      "target": [
+        0.1
+      ],
+      "output": [
+        0.1
+      ]
+    }
+  ]
+}

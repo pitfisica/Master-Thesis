@@ -1,0 +1,8 @@
+XOR_3x3_Ne3_eta0.1_x-1to1        stopped by gap  epochs   3058  cost 6.96e-03   accuracy 100%
+XOR_3x3_Ne3_eta0.01_x-1to1       stopped by gap  epochs  11872  cost 1.00e-02   accuracy 100%
+XOR_3x3_Ne4_eta0.1_x-1to1        completed       epochs  50000  cost 1.34e-02   accuracy 75%
+XOR_3x3_Ne4_eta0.1_x0to1         completed       epochs  50000  cost 3.03e-27   accuracy 100%
+XOR_3x3_Ne4_eta0.1_x0to2         completed       epochs  50000  cost 1.80e-22   accuracy 100%
+XOR_3x3_Ne4_eta0.01_x-1to1       completed       epochs  50000  cost 9.92e-03   accuracy 75%
+XOR_3x3_Ne4_eta0.01_x0to1        completed       epochs  50000  cost 2.00e-02   accuracy 50%
+XOR_3x3_Ne4_eta0.01_x0to2        stopped by gap  epochs  14736  cost 5.41e-03   accuracy 100%
