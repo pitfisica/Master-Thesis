@@ -14,7 +14,7 @@
 
 \title{First results: AND, OR and XOR on a $3\times3$ grid}
 \author{Pietro Romano}
-\date{Draft 1 9/12/2026}
+\date{Draft 8/12/2026}
 
 \begin{document}
 \maketitle
@@ -37,13 +37,13 @@ I trained always the same network (the grid) with always the same seed, the resu
 the networks easily learn the AND and OR tasks even if I let only one of the two types of parameters
 update (the potentials and the hopping amplitudes). Even if I observed that if let only the potentials update
 the learning is much slower. However, the networks really struggle with the XOR task, it seems that 
-no metter what configuration, number of epochs i use the network can't predict correctly.
+no metter what configuration (i also tried much bigger grid sizes), number of epochs i use the network can't predict correctly.
 
 %=====================================================================
 \section{Results}
 %=====================================================================
 
-The runs are in \ttt{Results\First runs\data}. Which parameters were trained is read from \ttt{results.npz}
+The runs are in \ttt{Code/experiments/simple_grid/results/}. Which parameters were trained is read from \ttt{results.npz}
 (which of $\varepsilon$, $t$ changed during training). The predictions are $\langle\hat n_7\rangle$ after training for each input
 (bits on sites 0 and 2).
 
@@ -84,6 +84,7 @@ The occupations are drawn at epoch 0 and then at log-spaced epochs up to the end
 
 \subsection{AND}
 
+\subsubsection{AND training t}
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.7\textwidth]{AND_t_graph.png}\\
@@ -93,10 +94,12 @@ The occupations are drawn at epoch 0 and then at log-spaced epochs up to the end
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.7\textwidth]{AND_t_outputs.png}\\
+\includegraphics[width=0.5\textwidth]{AND_t_outputs.png}\\
 \includegraphics[width=0.85\textwidth]{AND_t_occupations.png}
 \caption{\ttt{AND_t}: output $\langle\hat n_7\rangle$ per epoch for each input (top) and occupations $\langle\hat n_i\rangle$ of all sites at five moments of training, one row per input (bottom).}
 \end{figure}
+
+\subsubsection{AND training all}
 
 \begin{figure}[H]
 \centering
@@ -107,10 +110,12 @@ The occupations are drawn at epoch 0 and then at log-spaced epochs up to the end
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.7\textwidth]{AND_all_outputs.png}\\
+\includegraphics[width=0.5\textwidth]{AND_all_outputs.png}\\
 \includegraphics[width=0.85\textwidth]{AND_all_occupations.png}
 \caption{\ttt{AND_all}: output and occupations during training.}
 \end{figure}
+
+\subsubsection{AND training $\epsilon$}
 
 \begin{figure}[H]
 \centering
@@ -121,12 +126,14 @@ The occupations are drawn at epoch 0 and then at log-spaced epochs up to the end
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.7\textwidth]{AND_eps_L_outputs.png}\\
+\includegraphics[width=0.5\textwidth]{AND_eps_L_outputs.png}\\
 \includegraphics[width=0.85\textwidth]{AND_eps_L_occupations.png}
 \caption{\ttt{AND_eps_L}: output and occupations during training.}
 \end{figure}
 
 \subsection{OR}
+
+\subsubsection{OR training t}
 
 \begin{figure}[H]
 \centering
@@ -137,10 +144,12 @@ The occupations are drawn at epoch 0 and then at log-spaced epochs up to the end
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.7\textwidth]{OR_t_outputs.png}\\
+\includegraphics[width=0.5\textwidth]{OR_t_outputs.png}\\
 \includegraphics[width=0.85\textwidth]{OR_t_occupations.png}
 \caption{\ttt{OR_t}: output and occupations during training.}
 \end{figure}
+
+\subsubsection{OR training all}
 
 \begin{figure}[H]
 \centering
@@ -151,10 +160,12 @@ The occupations are drawn at epoch 0 and then at log-spaced epochs up to the end
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.7\textwidth]{OR_all_outputs.png}\\
+\includegraphics[width=0.5\textwidth]{OR_all_outputs.png}\\
 \includegraphics[width=0.85\textwidth]{OR_all_occupations.png}
 \caption{\ttt{OR_all}: output and occupations during training.}
 \end{figure}
+
+\subsubsection{OR training $\epsilon$}
 
 \begin{figure}[H]
 \centering
@@ -165,12 +176,14 @@ The occupations are drawn at epoch 0 and then at log-spaced epochs up to the end
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.7\textwidth]{OR_eps_L_outputs.png}\\
+\includegraphics[width=0.5\textwidth]{OR_eps_L_outputs.png}\\
 \includegraphics[width=0.85\textwidth]{OR_eps_L_occupations.png}
 \caption{\ttt{OR_eps_L}: output and occupations during training.}
 \end{figure}
 
 \subsection{XOR}
+
+\subsubsection{XOR training all}
 
 \begin{figure}[H]
 \centering
@@ -181,11 +194,25 @@ The occupations are drawn at epoch 0 and then at log-spaced epochs up to the end
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.7\textwidth]{XOR_all_outputs.png}\\
+\includegraphics[width=0.5\textwidth]{XOR_all_outputs.png}\\
 \includegraphics[width=0.85\textwidth]{XOR_all_occupations.png}
 \caption{\ttt{XOR_all}: output and occupations during training.}
 \end{figure}
 
 \section{Extra conlcusions} 
-
+From what we can see from the previous graphs we can say few things:\\
+\begin{itemize}
+    
+\item It seems like when the networks are training the cost function starts with something that looks like a \textbf{plateau} both for the cost function itself and the gap. Further with the training (when depends on the task and the parameters that we are training) we see a \textbf{phase change}, the gap shrinks and the cost function rapidly falls to reach acceptable values. The link between these two, the gap and the cost function is very interesting and I still have to understand it.
+\item We can also try to \textbf{interpret the graphs} after the training. Starting with the ones where we train the hopping amplitudes we can say that the with the learning two areas of the network separate, one above (inputs) and one below (outputs), therefore, if the output node is occupied or not depends on the inputs because they either push it in the output "part" or keeps it. I also tried to interpret the graphs where the hoppings are not trained, and as we can see there is a common pattern for the two tasks but i can't really give it a meaningful interpretation.
+\item Lastly we can try to think about why the \textbf{XOR} task is that hard for my networks to learn and it is probably because it's way harder for a simple physical network like this one to send the electron on the other side only if one of the the two inputs is 1 and then keep it id they are both 00 or 11. Because it would need something like a canceling of the two if they are both up which is much harder to reach.
+\end{itemize}
+\section{Further developments}
+These are the next steps to understand better what is going on:
+\begin{itemize}
+    \item Try with \textbf{different topologies}, different shapes and different seeds.
+    \item Try to understand the link between the initializations and the results (negative and positive t).
+    \item Try to give a solid interpretation of the graphs and the link between the epsilon and the t.
+    \item Make the XOR gate work somehow, I was thinking about splitting the input on multiple different sites and maybe the same on the output, not as single value anymore but either a max or a mean among different nodes.
+\end{itemize}
 \end{document}
