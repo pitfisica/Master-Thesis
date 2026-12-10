@@ -32,7 +32,8 @@ Y_OFF, Y_ON = 0.1, 0.5     # target occupation for bit 0 / 1
 RULE, BETA, ETA, N_EPOCHS = "ep", 1e-3, 0.1, 4000 
 TRAIN_EPS, TRAIN_T = True, True   # False keeps the potentials eps / the hoppings t fixed
 SEED = 1
-N_SNAPSHOTS = 5   # moments in training drawn in occupations.png: 0, then log-spaced from 10 to N_EPOCHS; 0 = off
+N_SNAPSHOTS = 5   # moments in training drawn in occupations.png, from epoch 0 to N_EPOCHS; 0 = off
+SNAPSHOT_POWER = 2   # spacing of the snapshots: 1 = even, 2 = quadratic (denser early in training)
 
 
 def main():
@@ -46,7 +47,7 @@ def main():
     # training
     eps, t, losses, gaps, history = tb.train(
         eps0, t0, edges, X, Y, in_sites, out_sites, N_ELECTRONS, rule=RULE, beta=BETA, eta=ETA,
-        n_epochs=N_EPOCHS, snapshot_epochs=tb.log_spaced_epochs(N_EPOCHS, N_SNAPSHOTS),
+        n_epochs=N_EPOCHS, snapshot_epochs=tb.power_spaced_epochs(N_EPOCHS, N_SNAPSHOTS, SNAPSHOT_POWER),
         train_eps=TRAIN_EPS, train_t=TRAIN_T)
 
     # evaluation

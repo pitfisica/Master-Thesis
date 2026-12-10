@@ -26,7 +26,7 @@ def train(eps, t, edges, X, Y, in_sites, out_sites, n_electrons,
     With rule="ep", training stops with an error if 2 * beta * max_k |g_k| is not smaller
     than the gap, where g_k = y_k - y_k* (the nudge can shift each level by beta * max_k |g_k|).
     snapshot_epochs: epochs at which a copy of eps and t is kept (0 = before training,
-    n_epochs = at the end), e.g. from log_spaced_epochs().
+    n_epochs = at the end), e.g. from power_spaced_epochs().
     train_eps / train_t: False keeps eps / t fixed at their starting values.
     Returns the trained eps, t, the mean cost of each epoch, the smallest
     gap E_{Ne+1} - E_{Ne} seen in each epoch, and a history dict with
@@ -99,20 +99,19 @@ def train(eps, t, edges, X, Y, in_sites, out_sites, n_electrons,
     return eps, t, losses, gaps, history
 
 
-def log_spaced_epochs(n_epochs, n_snapshots):
-    """n_snapshots epochs: 0 (before training), then log-spaced from 10 up to n_epochs (end).
+def power_spaced_epochs(n_epochs, n_snapshots, power=2):
+    """n_snapshots epochs from 0 (before training) to n_epochs (end): epoch_k = n_epochs * (k / (n_snapshots - 1))^power.
 
-    Most of the change happens early in training, so the snapshots are denser there,
-    e.g. 10000 epochs and 5 snapshots give 0, 10, 100, 1000, 10000. [] if n_snapshots <= 0.
+    power=1 spaces them evenly, power=2 (quadratic) puts more of them early in training,
+    e.g. 2000 epochs and 5 snapshots give 0, 125, 500, 1125, 2000. [] if n_snapshots <= 0.
     Epochs that round to the same value are kept once.
     """
     if n_snapshots <= 0:
         return []
     if n_snapshots == 1:
         return [n_epochs]
-    start = min(10, n_epochs)
-    later = np.geomspace(start, n_epochs, n_snapshots - 1) if n_snapshots > 2 else [n_epochs]
-    return sorted(set([0] + np.round(later).astype(int).tolist()))
+    fractions = np.linspace(0, 1, n_snapshots) ** power
+    return sorted(set(np.round(n_epochs * fractions).astype(int).tolist()))
 
 
 def occupation_history(snap_eps, snap_t, edges, X, in_sites, n_electrons):

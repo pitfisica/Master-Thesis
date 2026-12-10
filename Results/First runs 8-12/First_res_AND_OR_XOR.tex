@@ -79,8 +79,9 @@ Folder & Trained & Epochs & Final cost & (0,0) & (0,1) & (1,0) & (1,1)\\
 
 For each run, the first figure shows the network before and after training and the cost and gap per epoch.
 The second shows how the output and the occupations of all sites change during training, for each input.
-The occupations are drawn at epoch 0 and then at log-spaced epochs up to the end of training
-(0, 10, 58, 342, 2000 for 2000 epochs; 0, 10, 100, 1000, 10000 for 10000 epochs), because most of the change happens early.
+The occupations are drawn at five epochs with quadratic spacing, $N_{\text{epochs}}\,(k/4)^2$ for $k=0,\dots,4$
+(0, 125, 500, 1125, 2000 for 2000 epochs; 0, 625, 2500, 5625, 10000 for 10000 epochs),
+so they are denser early in training, where the outputs change fastest.
 
 \subsection{AND}
 
