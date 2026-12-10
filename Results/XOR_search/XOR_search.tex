@@ -56,11 +56,11 @@ All runs train the XOR gate with the same settings, except for the four searched
 \paragraph{Gap check.} Training stops when $2\beta\max_k\lvert g_k\rvert$ is not smaller than the gap
 $E_{N_e+1}-E_{N_e}$. Such runs are kept up to the last complete epoch before the stop
 (``Full'' = no in the tables, ``Epochs'' = epochs done).
-
-\paragraph{Names and files.} Each run is called \ttt{XOR_<grid>_Ne<N_e>_eta<eta>_x<x_0>to<x_1>},
-e.g.\ \ttt{XOR_4x4_Ne2_eta0.1_x-1to1}. The runs are in \ttt{Code/experiments/XOR_search/runs/<name>/}
-(\ttt{summary.json}, \ttt{results.npz} and figures), produced by \ttt{sweep.py};
-
+%====================================================================
+\section{Brief Summary}
+%====================================================================
+I did a complete sweep to grasp a better understanding on the XOR gate resolution. As we can see from the setup we changed the number of electrons, the learning rate, the input encoding and the grid size for the "best" runs, while we kept fixed everything else. The idea was to understand what were the fundamental parameters that allowed to express the complexity of the XOR gate. What we found is that the number of electrons is the most important one for the expressivity of the network, however doesn't depend only on that as also on of the encodings allows for a solid result.\\
+After the extra observations I put all the graphs and plots from all the different runs of the sweep.
 %=====================================================================
 \section{Results}
 %=====================================================================
@@ -146,7 +146,17 @@ $N_e$ & $\eta$ & $(x_0,x_1)$ & Full & Epochs & Final cost & Min gap & Acc. & (0,
 \end{tabular}
 \end{table}
 
+%====================================================================
+\section{Extra observations}
+%====================================================================
+There is not much so say. I tried to \textbf{interpret the graphs} but for now I find it very very hard, however I noticed that for some reason when the 4x4 networks succeed in the training the output node is usually quite isolated and has very low potential. In these cases we can also see how negative hooping amplitudes come out of the training.\\
+Furthermore, it's interesting to notice the \textbf{"role" of the gap} in the learning, I am still far from fully understanding it but it's clear how the shrinking of the gap goes with the decrease of the cost function and the instability of it with the instability of the output registered
+
+
+
 \clearpage
+
+
 %=====================================================================
 \section{Figures of the \texorpdfstring{$4\times4$}{4x4} runs}
 %=====================================================================
