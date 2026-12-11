@@ -28,5 +28,38 @@
 \clearpage
 \section{Setup}
 
+The graphs analysed here are those of run \ttt{XOR_4x4_Ne4_eta0.1_x0to1} of the XOR parameter search,
+one of the runs that learned the XOR gate (final cost $6.8\times10^{-28}$, accuracy 100\%).
+
+\begin{itemize}
+  \item Network: $4\times4$ grid (16 sites, 24 bonds), site $(r,c)$ has index $4r+c$.
+        Input sites 0 and 3 (top corners), output site 13 (bottom row).
+  \item Electrons: $N_e=4$.
+  \item Input encoding $(x_0,x_1)=(0,1)$: the potential added to an input site is $0$ for bit 0 and $1$ for bit 1.
+        The first bit goes on site 0, the second on site 3.
+  \item Targets: $\langle\hat n_{13}\rangle=0.1$ for bit 0 and $0.5$ for bit 1.
+        A prediction counts as correct when it is on the same side of $0.3$ as its target.
+  \item Training: equilibrium propagation, $\beta=1.0\times10^{-3}$, $\eta=0.1$, 50000 epochs, seed 1,
+        $\varepsilon$ and $t$ both trained.
+  \item Initialisation: $\varepsilon_i\sim\mathcal N(0,0.1^2)$, $t_{ij}\sim\mathcal N(-1,0.1^2)$.
+\end{itemize}
+
+\clearpage
+\section{Data}
+
+\subsection{Graph}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{XOR_4x4_Ne4_eta0.1_x0to1/graph.png}
+\caption{\ttt{XOR_4x4_Ne4_eta0.1_x0to1}: network before and after training. Color: on-site potential
+$\varepsilon_i$. Line width $\propto\lvert t_{ij}\rvert$; solid: $t_{ij}<0$, dashed: $t_{ij}>0$.}
+\end{figure}
+
+\subsection{Occupations}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{XOR_4x4_Ne4_eta0.1_x0to1/occupations.png}
+\caption{\ttt{XOR_4x4_Ne4_eta0.1_x0to1}: occupations of all sites at five moments of training, one row per input.}
+\end{figure}
 
 \end{document}
