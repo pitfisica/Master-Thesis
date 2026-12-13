@@ -43,19 +43,16 @@ one of the runs that learned the XOR gate (final cost $6.8\times10^{-28}$, accur
         $\varepsilon$ and $t$ both trained.
   \item Initialisation: $\varepsilon_i\sim\mathcal N(0,0.1^2)$, $t_{ij}\sim\mathcal N(-1,0.1^2)$.
 \end{itemize}
-
-\clearpage
-\section{Data}
-
-\subsection{Graph}
+\section{Graph interpretation}
+I chose to try to analyze this graph as it seemed to me that I could grab some conclusions from it, even though I think I am still far from understanding how to really read these (if there is a way), but I can still make possible hypothesis.\\\
+If we take a look at Figure 1 and 2 we can say that we have two kind of sites, the first ones are the least interesting ones and in this case they are 1-2-4-5-6-7-8-9-12. Their occupations are almost constant when we vary the input, therefore they are "irrelevant". The other kind is much more interesting for us and they are the ones that determine the output of the network. We can group them in 4 main clusters: the top left input node (0), the top right input node (3), the bottom right cluster made of nodes 10-11-15 and the output node (13). Furthermore, these "important" nodes are also the ones that have a lower potential, that allows them to attract electrons. It seems also that they have a strong hopping probability with the other elements of the same clusters 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{XOR_4x4_Ne4_eta0.1_x0to1/graph.png}
+\includegraphics[width=0.68\textwidth]{XOR_4x4_Ne4_eta0.1_x0to1/graph.png}
 \caption{\ttt{XOR_4x4_Ne4_eta0.1_x0to1}: network before and after training. Color: on-site potential
 $\varepsilon_i$. Line width $\propto\lvert t_{ij}\rvert$; solid: $t_{ij}<0$, dashed: $t_{ij}>0$.}
 \end{figure}
 
-\subsection{Occupations}
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{XOR_4x4_Ne4_eta0.1_x0to1/occupations.png}
