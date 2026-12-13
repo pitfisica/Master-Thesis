@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-13T14:18:58",
+  "settings": {
+    "gate": "XOR",
+    "graph": "grid",
+    "graph_params": {
+      "rows": 4,
+      "cols": 4
+    },
+    "in_sites": [
+      0,
+      3
+    ],
+    "out_sites": [
+      13
+    ],
+    "n_electrons": 3,
+    "x_off": -1.0,
+    "x_on": 1.0,
+    "y_off": 0.1,
+    "y_on": 0.5,
+    "rule": "ep",
+    "beta": 0.001,
+    "eta": 0.1,
+    "n_epochs": 50000,
+    "seed": 9
+  },
+  "status": "stopped by gap",
+  "epochs_done": 1981,
+  "stop_message": "2 * beta * max|g_k| = 3.862e-04 is not smaller than the gap = 2.171e-04 (epoch 1981)",
+  "final_cost": 0.008227,
+  "min_gap": 0.0008171,
+  "accuracy": 1.0,
+  "predictions": [
+    {
+      "input": [
+        -1.0,
+        -1.0
+      ],
+      "target": [
+        0.1
+      ],
+      "output": [
+        0.089
+      ]
+    },
+    {
+      "input": [
+        -1.0,
+        1.0
+      ],
+      "target": [
+        0.5
+      ],
+      "output": [
+        0.3332
+      ]
+    },
+    {
+      "input": [
+        1.0,
+        -1.0
+      ],
+      "target": [
+        0.5
+      ],
+      "output": [
+        0.4771
+      ]
+    },
+    {
+      "input": [
+        1.0,
+        1.0
+      ],
+      "target": [
+        0.1
+      ],
+      "output": [
+        0.2886
+      ]
+    }
+  ]
+}

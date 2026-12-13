@@ -59,4 +59,96 @@ $\varepsilon_i$. Line width $\propto\lvert t_{ij}\rvert$; solid: $t_{ij}<0$, das
 \caption{\ttt{XOR_4x4_Ne4_eta0.1_x0to1}: occupations of all sites at five moments of training, one row per input.}
 \end{figure}
 
+\clearpage
+\section{Extra: comparison between seeds and numbers of electrons}
+
+To see which features of a trained graph depend on the particular run and which do not,
+the same XOR network was trained again with five different seeds, and this was repeated
+for four numbers of electrons. All the networks of this section are at the end of training.
+The runs are made with \ttt{Code/experiments/graph_interpretation/seeds.py}.
+
+\subsection*{Setup}
+\addcontentsline{toc}{subsection}{Setup of the comparison}
+The setup is the same as in the previous section, except for the input encoding, the
+number of electrons and the seed:
+\begin{itemize}
+  \item Network: $4\times4$ grid, input sites 0 and 3, output site 13 (as before).
+  \item Input encoding $(x_0,x_1)=(-1,1)$: the potential added to an input site is $-1$ for bit 0
+        and $+1$ for bit 1.
+  \item Electrons: $N_e = 3, 4, 5, 6$.
+  \item Targets: $\langle\hat n_{13}\rangle=0.1$ for bit 0 and $0.5$ for bit 1, threshold $0.3$ (as before).
+  \item Training: equilibrium propagation, $\beta=1.0\times10^{-3}$, $\eta=0.1$, 50000 epochs,
+        $\varepsilon$ and $t$ both trained; initialisation as before, drawn from the seed.
+  \item Choice of the seeds: for each $N_e$, seeds $1,2,3,\dots$ were trained until five of them
+        had learned XOR, i.e.\ they completed all 50000 epochs and reached 100\% accuracy.
+        A run that the gap check stopped ($2\beta\max_k\lvert g_k\rvert \geq$ gap) was replaced
+        by the next seed. Table~\ref{tab:seeds} lists the seeds kept and discarded.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ccc}
+\toprule
+$N_e$ & seeds shown & seeds discarded (stopped by the gap check) \\
+\midrule
+3 & 1, 3, 5, 8, 10 & 2, 4, 6, 7, 9 \\
+4 & 1, 2, 3, 4, 5  & -- \\
+5 & 1, 3, 4, 5, 6  & 2 \\
+6 & 1, 3, 4, 5, 6  & 2 \\
+\bottomrule
+\end{tabular}
+\caption{Seeds of the comparison. All the seeds shown reach a final cost below $10^{-20}$,
+except $N_e=5$, seed 1 (cost $6.1\times10^{-7}$, still 100\% accuracy).}
+\label{tab:seeds}
+\end{table}
+
+\subsection*{How to read the figures}
+\addcontentsline{toc}{subsection}{How to read the figures}
+Figures~\ref{fig:Ne3}--\ref{fig:Ne6} have one figure per $N_e$, with one row per seed and one column
+per input. In every panel:
+\begin{itemize}
+  \item the colour of a site is its occupation $\langle\hat n_i\rangle$, on the same scale from 0 to 1 in all panels;
+  \item the number inside a site is the on-site potential felt by the electrons: $\varepsilon_i$,
+        plus the input potential $x$ on the input sites 0 and 3 (so only these two numbers change
+        from one column to the next);
+  \item the small grey number is the site index;
+  \item the line width is proportional to $\lvert t_{ij}\rvert$, on the same scale within a figure;
+        solid lines are $t_{ij}<0$, dashed lines $t_{ij}>0$;
+  \item below the panel is the output occupation $\langle\hat n_{13}\rangle$ with its target;
+        to the left of each row are the seed, the final cost and the smallest gap seen during training.
+\end{itemize}
+Larger versions with one seed per figure are in \ttt{figures/seeds/Ne<N_e>/seed<seed>.png}.
+
+\clearpage
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{\includegraphics[width=1.12\textwidth]{seeds/Ne3_all_seeds.png}}
+\caption{$N_e=3$: trained networks for five seeds (rows) and the four inputs (columns).}
+\label{fig:Ne3}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{\includegraphics[width=1.12\textwidth]{seeds/Ne4_all_seeds.png}}
+\caption{$N_e=4$: trained networks for five seeds (rows) and the four inputs (columns).}
+\label{fig:Ne4}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{\includegraphics[width=1.12\textwidth]{seeds/Ne5_all_seeds.png}}
+\caption{$N_e=5$: trained networks for five seeds (rows) and the four inputs (columns).}
+\label{fig:Ne5}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{\includegraphics[width=1.12\textwidth]{seeds/Ne6_all_seeds.png}}
+\caption{$N_e=6$: trained networks for five seeds (rows) and the four inputs (columns).}
+\label{fig:Ne6}
+\end{figure}
+
 \end{document}

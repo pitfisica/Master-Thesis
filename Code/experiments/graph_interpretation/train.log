@@ -1,0 +1,31 @@
+Ne5 seed2   stopped by gap  epochs    727  cost 6.47e-03   accuracy 100%   -> next seed
+Ne3 seed4   stopped by gap  epochs   1370  cost 1.05e-02   accuracy 75%   -> next seed
+Ne6 seed2   stopped by gap  epochs   1351  cost 1.30e-02   accuracy 75%   -> next seed
+Ne3 seed2   stopped by gap  epochs   4226  cost 7.31e-03   accuracy 100%   -> next seed
+Ne3 seed6   stopped by gap  epochs   1603  cost 9.89e-03   accuracy 75%   -> next seed
+Ne4 seed1   completed       epochs  50000  cost 2.89e-28   accuracy 100%
+Ne3 seed1   completed       epochs  50000  cost 7.29e-25   accuracy 100%
+Ne4 seed3   completed       epochs  50000  cost 2.88e-21   accuracy 100%
+Ne3 seed5   completed       epochs  50000  cost 3.66e-24   accuracy 100%
+Ne6 seed1   completed       epochs  50000  cost 5.12e-25   accuracy 100%
+Ne4 seed4   completed       epochs  50000  cost 5.11e-21   accuracy 100%
+Ne3 seed3   completed       epochs  50000  cost 1.75e-23   accuracy 100%
+Ne6 seed3   completed       epochs  50000  cost 9.31e-28   accuracy 100%
+Ne5 seed1   completed       epochs  50000  cost 6.13e-07   accuracy 100%
+Ne5 seed4   completed       epochs  50000  cost 5.48e-22   accuracy 100%
+Ne4 seed5   completed       epochs  50000  cost 3.12e-22   accuracy 100%
+Ne5 seed5   completed       epochs  50000  cost 8.68e-28   accuracy 100%
+Ne5 seed3   completed       epochs  50000  cost 4.05e-24   accuracy 100%
+Ne4 seed2   completed       epochs  50000  cost 1.88e-24   accuracy 100%
+Ne6 seed4   completed       epochs  50000  cost 2.04e-28   accuracy 100%
+Ne6 seed5   completed       epochs  50000  cost 3.81e-23   accuracy 100%
+Ne5 seed6   completed       epochs  50000  cost 3.35e-28   accuracy 100%
+Ne3 seed7   stopped by gap  epochs   2749  cost 9.58e-03   accuracy 75%   -> next seed
+Ne3 seed9   stopped by gap  epochs   1981  cost 8.23e-03   accuracy 100%   -> next seed
+Ne6 seed6   completed       epochs  50000  cost 5.96e-28   accuracy 100%
+Ne3 seed8   completed       epochs  50000  cost 2.93e-27   accuracy 100%
+Ne3 seed10  completed       epochs  50000  cost 3.04e-24   accuracy 100%
+Ne3: learned seeds [1, 3, 5, 8, 10] (tried 1-10)
+Ne4: learned seeds [1, 2, 3, 4, 5] (tried 1-5)
+Ne5: learned seeds [1, 3, 4, 5, 6] (tried 1-6)
+Ne6: learned seeds [1, 3, 4, 5, 6] (tried 1-6)

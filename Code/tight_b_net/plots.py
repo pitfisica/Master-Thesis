@@ -33,11 +33,13 @@ def diamond_positions(n_in, max_width, n_out):
 def plot_graph(eps, t, edges, pos=None, in_sites=(), out_sites=(), ax=None, max_width=8.0,
                eps_lim=None, t_max=None, title=r"Network (line width $\propto |t_{ij}|$)", colorbar=True,
                node_values=None, cmap="RdBu_r", clim=None, value_label=r"on-site potential $\varepsilon_i$",
-               legend=True):
+               legend=True, labels=None, radius=0.2):
     """Sites coloured by the on-site potential eps_i, bonds as thick as |t_ij|.
 
     To colour the sites by something else (e.g. occupations), pass node_values with its
     cmap, clim = (min, max) and value_label. legend=False hides the solid/dashed note.
+    labels: text written inside each site instead of the site number (e.g. potentials).
+    radius: site radius as a fraction of the smallest distance between two sites.
 
     Bonds with t_ij < 0 are solid, t_ij > 0 dashed; a thin light line under each bond shows
     where it is even when |t_ij| is tiny. The site number is written inside each site; input
@@ -64,7 +66,7 @@ def plot_graph(eps, t, edges, pos=None, in_sites=(), out_sites=(), ax=None, max_
     dist = np.linalg.norm(pos[:, None] - pos[None], axis=-1)
     dist[dist == 0] = np.inf
     spacing = dist.min() if np.isfinite(dist.min()) else 1.0
-    radius = 0.2 * spacing
+    radius = radius * spacing
 
     # bonds: light skeleton line, then a line as thick as |t_ij|
     widths = max_width * np.abs(t) / t_max
@@ -96,14 +98,18 @@ def plot_graph(eps, t, edges, pos=None, in_sites=(), out_sites=(), ax=None, max_
     x_range, y_range = np.diff(ax.get_xlim())[0], np.diff(ax.get_ylim())[0]
     inch_per_unit = min(box.width * ax.figure.get_figwidth() / x_range,
                         box.height * ax.figure.get_figheight() / y_range)
-    number_size = min(9.0, 0.8 * radius * inch_per_unit * 72) # 72 points per inch
+    radius_pt = radius * inch_per_unit * 72 # 72 points per inch
+    texts = [str(k) for k in range(len(pos))] if labels is None else [str(v) for v in labels]
+    longest = max(len(s) for s in texts)
+    # the text must fit inside the site: a character is about 0.6 font sizes wide
+    number_size = min(9.0, 0.8 * radius_pt, 1.7 * radius_pt / (0.6 * max(longest, 2)))
 
     centre = pos.mean(axis=0)
     for k, (x, y) in enumerate(pos):
         if number_size >= 4: # too small to read otherwise
             r, g, b, _ = cmap((values[k] - clim[0]) / (clim[1] - clim[0])) # colour of this site
             dark = 0.299 * r + 0.587 * g + 0.114 * b < 0.55 # dark site: white number
-            ax.text(x, y, str(k), ha="center", va="center", fontsize=number_size,
+            ax.text(x, y, texts[k], ha="center", va="center", fontsize=number_size,
                     color="white" if dark else TEXT, zorder=3)
         role = "in" if k in in_sites else "out" if k in out_sites else ""
         if role:
